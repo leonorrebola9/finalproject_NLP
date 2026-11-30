@@ -139,16 +139,11 @@ def summary(results):
 CSS = """
 <style>
 .block-container {padding-top: 2rem; max-width: 1300px;}
-.hero {
-    background: linear-gradient(120deg, #4A1F6E 0%, #8E44AD 55%, #D6609A 100%);
-    color: white; padding: 28px 32px; border-radius: 16px; margin-bottom: 24px;
-    box-shadow: 0 8px 24px rgba(91, 42, 134, 0.22);
-}
-.hero h1 {color: white; margin: 0; font-size: 2rem; font-weight: 700;}
-.hero p {color: #F6E9FF; margin: 6px 0 0 0; font-size: 1rem;}
-.legend {display: flex; gap: 18px; margin-top: 14px; flex-wrap: wrap;}
-.legend span {display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; color: #FBF2FF;}
-.legend i {width: 10px; height: 10px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 2px rgba(255,255,255,0.6);}
+h1 {color: #5B2A86 !important;}
+.subtitle {color: #4A3A5C; font-size: 1.05rem; margin: -6px 0 6px 0;}
+.legend {display: flex; gap: 18px; flex-wrap: wrap;}
+.legend span {display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; color: #4A3A5C;}
+.legend i {width: 11px; height: 11px; border-radius: 50%; display: inline-block;}
 .panel-title {font-size: 1.1rem; font-weight: 600; color: #5B2A86; margin-bottom: 8px;}
 .card {padding: 12px 16px; margin: 10px 0; border-radius: 10px;
        box-shadow: 0 1px 3px rgba(91, 42, 134, 0.10);}
@@ -180,14 +175,16 @@ def clear():
 
 
 st.markdown(CSS, unsafe_allow_html=True)
+st.title("🎨 Marcador de Sentimentos")
 legend = "".join(f'<span><i style="background:{COLORS[s][1]};"></i>{COLORS[s][2]}</span>'
                  for s in ["negative", "positive", "ambiguous", "neutral"])
 st.markdown(
-    f'<div class="hero"><h1>Marcador de Sentimentos</h1>'
-    f'<p>Classificação de comentários do Reddit com LLMs · cada comentário é marcado com a cor do seu sentimento</p>'
-    f'<div class="legend">{legend}</div></div>',
+    f'<p class="subtitle">Classificação de comentários do Reddit com LLMs · '
+    f'cada comentário é marcado com a cor do seu sentimento</p>'
+    f'<div class="legend">{legend}</div>',
     unsafe_allow_html=True,
 )
+st.divider()
 
 left, right = st.columns([2, 3], gap="large")
 
