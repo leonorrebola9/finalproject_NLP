@@ -203,7 +203,7 @@ h1 {color: #5B2A86 !important;}
 
 
 # ---------- Interface ----------
-st.set_page_config(page_title="Marcador de Sentimentos", page_icon="💜", layout="wide")
+st.set_page_config(page_title="Marcador de Sentimentos", page_icon="🔖", layout="wide")
 
 
 def load_examples():
