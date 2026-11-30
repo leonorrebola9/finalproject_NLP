@@ -9,7 +9,7 @@ The prompt stays in English (it is the one evaluated on GoEmotions).
 
 Uses the best prompt from the evaluation (few-shot).
 
-Run with:  streamlit run src/app.py
+Run with:  python -m streamlit run app.py
 '''
 
 import html
@@ -39,10 +39,12 @@ COLORS = {
 }
 
 # Test sample (with the true sentiment), to compare the model's answer with the real one
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-TEST_PATH = os.path.join(ROOT, "data", "sample_test.csv")
-TEST = pd.read_csv(TEST_PATH) if os.path.exists(TEST_PATH) else pd.DataFrame(columns=["text", "sentiment"])
-TRUE_SENTIMENT = dict(zip(TEST["text"].str.strip(), TEST["sentiment"]))
+HERE = os.path.dirname(os.path.abspath(__file__))
+# works whether app.py is in src/ or in the project root
+CANDIDATES = [os.path.join(HERE, "..", "data", "sample_test.csv"), os.path.join(HERE, "data", "sample_test.csv")]
+TEST_PATH = next((p for p in CANDIDATES if os.path.exists(p)), None)
+TEST = pd.read_csv(TEST_PATH) if TEST_PATH else pd.DataFrame(columns=["text", "sentiment"])
+TRUE_SENTIMENT = dict(zip(TEST["text"].astype(str).str.strip(), TEST["sentiment"]))
 
 EXAMPLES = """This is the best thing I've seen all week, thank you!
 What a waste of time, the devs clearly don't care about us.
@@ -196,12 +198,11 @@ def add_test_comment():
 
 
 st.markdown(CSS, unsafe_allow_html=True)
-st.title("🎨 Marcador de Sentimentos")
+st.title("Marcador de Sentimentos para Comentários do Reddit")
 legend = "".join(f'<span><i style="background:{COLORS[s][1]};"></i>{COLORS[s][2]}</span>'
                  for s in ["negative", "positive", "ambiguous", "neutral"])
 st.markdown(
-    f'<p class="subtitle">Classificação de comentários do Reddit com LLMs · '
-    f'cada comentário é marcado com a cor do seu sentimento</p>'
+    f'<p class="subtitle">Cada comentário é avaliado por um modelo de linguagem (LLM) e marcado com a cor do seu sentimento</p>'
     f'<div class="legend">{legend}</div>',
     unsafe_allow_html=True,
 )
@@ -212,7 +213,10 @@ left, right = st.columns([2, 3], gap="large")
 with left:
     st.markdown('<div class="panel-title">Comentários</div>', unsafe_allow_html=True)
     model_name = st.selectbox("Modelo (LLM)", list(MODELS))
-    if TRUE_SENTIMENT:
+    if not TRUE_SENTIMENT:
+        st.info("Não encontrei o ficheiro data/sample_test.csv, por isso a escolha de comentários "
+                "do conjunto de teste está desligada.")
+    else:
         st.selectbox(
             "Ou escolhe um comentário do conjunto de teste:",
             [""] + list(TRUE_SENTIMENT),
@@ -230,8 +234,7 @@ with left:
     b1.button("Exemplos", on_click=load_examples, use_container_width=True)
     b2.button("Limpar", on_click=clear, use_container_width=True)
     classify_clicked = b3.button("Classificar", type="primary", use_container_width=True)
-    st.caption("A avaliação foi feita com comentários em inglês (GoEmotions). "
-               "Outras línguas funcionam, mas não foram avaliadas.")
+    st.caption("A avaliação foi feita com comentários em inglês (GoEmotions).")
 
 with right:
     st.markdown('<div class="panel-title">Resultado</div>', unsafe_allow_html=True)
