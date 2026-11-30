@@ -222,7 +222,7 @@ def add_test_comment():
 
 
 st.markdown(CSS, unsafe_allow_html=True)
-st.title("Marcador de Sentimentos para Comentários do Reddit")
+st.title("Marcador de Sentimentos para Comentários")
 legend = "".join(f'<span><i style="background:{COLORS[s][1]};"></i>{COLORS[s][2]}</span>'
                  for s in ["negative", "positive", "ambiguous", "neutral"])
 st.markdown(
