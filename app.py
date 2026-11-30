@@ -13,8 +13,10 @@ Run with:  streamlit run src/app.py
 '''
 
 import html
+import os
 import time
 import ollama
+import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
 from google import genai
@@ -35,6 +37,12 @@ COLORS = {
     "neutral":   ("#F1F0F6", "#8E8AA8", "Neutro"),
     "unknown":   ("#FFFFFF", "#C9C6DA", "Desconhecido"),
 }
+
+# Test sample (with the true sentiment), to compare the model's answer with the real one
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+TEST_PATH = os.path.join(ROOT, "data", "sample_test.csv")
+TEST = pd.read_csv(TEST_PATH) if os.path.exists(TEST_PATH) else pd.DataFrame(columns=["text", "sentiment"])
+TRUE_SENTIMENT = dict(zip(TEST["text"].str.strip(), TEST["sentiment"]))
 
 EXAMPLES = """This is the best thing I've seen all week, thank you!
 What a waste of time, the devs clearly don't care about us.
@@ -118,9 +126,14 @@ TEXT_COLORS = {"negative": "#C62842", "positive": "#23824F", "ambiguous": "#9A6F
 
 def colored_box(comment, sentiment):
     background, accent, label = COLORS[sentiment]
+    true = TRUE_SENTIMENT.get(comment)  # only for comments from the test sample
+    check = ""
+    if true:
+        mark = "✅" if true == sentiment else "❌"
+        check = f'<span class="truth">Verdadeiro (GoEmotions): <b>{COLORS[true][2]}</b> {mark}</span>'
     return (
         f'<div class="card" style="background:{background}; border-left:5px solid {accent};">'
-        f'<span class="tag" style="background:{accent};">{label}</span>'
+        f'<span class="tag" style="background:{accent};">{label}</span>{check}'
         f'<div class="comment">{html.escape(comment)}</div></div>'
     )
 
@@ -149,6 +162,7 @@ h1 {color: #5B2A86 !important;}
        box-shadow: 0 1px 3px rgba(91, 42, 134, 0.10);}
 .tag {color: white; font-size: 0.75rem; font-weight: 600; padding: 2px 10px;
       border-radius: 999px; letter-spacing: 0.3px;}
+.truth {float: right; font-size: 0.82rem; color: #4A3A5C;}
 .comment {margin-top: 8px; color: #2D1B3D; font-size: 0.98rem;}
 .stats {display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 8px;}
 .stat {background: white; border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px;
@@ -174,6 +188,13 @@ def clear():
     st.session_state.text = ""
 
 
+def add_test_comment():
+    """Put the chosen test comment in the text box."""
+    chosen = st.session_state.test_choice
+    if chosen:
+        st.session_state.text = chosen
+
+
 st.markdown(CSS, unsafe_allow_html=True)
 st.title("🎨 Marcador de Sentimentos")
 legend = "".join(f'<span><i style="background:{COLORS[s][1]};"></i>{COLORS[s][2]}</span>'
@@ -191,6 +212,14 @@ left, right = st.columns([2, 3], gap="large")
 with left:
     st.markdown('<div class="panel-title">Comentários</div>', unsafe_allow_html=True)
     model_name = st.selectbox("Modelo (LLM)", list(MODELS))
+    if TRUE_SENTIMENT:
+        st.selectbox(
+            "Ou escolhe um comentário do conjunto de teste:",
+            [""] + list(TRUE_SENTIMENT),
+            key="test_choice",
+            on_change=add_test_comment,
+            format_func=lambda t: "— escolher —" if t == "" else (t if len(t) <= 90 else t[:87] + "..."),
+        )
     text = st.text_area(
         "Escreve aqui os teus comentários (um por linha):",
         key="text",
@@ -231,5 +260,9 @@ with right:
 
             if results:
                 st.markdown(summary(results), unsafe_allow_html=True)
+                checked = [(c, r) for c, r in results if c in TRUE_SENTIMENT]
+                if checked:
+                    hits = sum(1 for c, r in checked if TRUE_SENTIMENT[c] == r)
+                    st.caption(f"Comentários do conjunto de teste: {hits}/{len(checked)} certos")
                 st.markdown("".join(colored_box(c, s) for c, s in results), unsafe_allow_html=True)
                 st.caption(f"Modelo: {model_name} · prompt: few-shot")
