@@ -7,6 +7,10 @@ passo 2 - explorar o dataset
 passo 3 - criar as samples
 passo 4 - correr com o gemini
 
+falta fazer:
+README
+relatório
+
 PARA O RELATÓRIO:
 O CONJUNTO DE TREINO FOI USADO PARA EXPLORAR O DATASET (ficheiro explore_dataset.py)
 
