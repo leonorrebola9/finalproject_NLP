@@ -8,6 +8,8 @@ passo 3 - criar as samples
 passo 4 - correr com o gemini
 
 PARA O RELATÓRIO:
+O CONJUNTO DE TREINO FOI USADO PARA EXPLORAR O DATASET (ficheiro explore_dataset.py)
+
 VALIDAÇÃO
 =================GEMINI===========================
 Modelo: gemini-3.5-flash-lite
