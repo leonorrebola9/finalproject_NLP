@@ -1,0 +1,8 @@
+# Streamlit theme: purple / pink (must be in .streamlit/ at the project root)
+[theme]
+base = "light"
+primaryColor = "#7B3FA0"              # buttons, selections (plum)
+backgroundColor = "#FBF8FD"           # page background (very light lilac)
+secondaryBackgroundColor = "#F1E8F7"  # text box, menus (light lilac)
+textColor = "#2D1B3D"                 # text (dark purple)
+font = "sans serif"
