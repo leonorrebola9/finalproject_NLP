@@ -33,6 +33,8 @@ Na validação, explicar o significado de cada categoria no *prompt* foi o que m
 
 ```
 ├── .streamlit/config.toml      # tema da aplicação
+├── app.py                      # aplicação (Streamlit)
+├── requirements.txt            # bibliotecas necessárias
 ├── data/                       # dados do GoEmotions e amostras (validação e teste)
 ├── figures/                    # gráficos e matrizes de confusão
 ├── results/
@@ -40,7 +42,6 @@ Na validação, explicar o significado de cada categoria no *prompt* foi o que m
 │   ├── ollama/                 # respostas do Llama (CSV)
 │   └── summary.csv             # tabela-resumo de todas as experiências
 └── src/
-    ├── app.py                  # aplicação (Streamlit)
     ├── load_dataset.py         # 1. descarrega o GoEmotions
     ├── explore_dataset.py      # 2. exploração do dataset
     ├── make_sample.py          # 3. cria as amostras equilibradas
@@ -73,7 +74,7 @@ Requer **Python 3.10+**.
 
 **Aplicação** (a partir da raiz do projeto):
 ```bash
-streamlit run src/app.py
+streamlit run app.py
 ```
 
 **Reproduzir as experiências**, pela ordem:
