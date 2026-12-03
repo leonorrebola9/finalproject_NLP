@@ -99,5 +99,6 @@ O plano gratuito do Gemini tem limites de pedidos por minuto e por dia. Os scrip
 
 ## Autora
 
-Leonor Rebola, 53663 [@leonorrebola9](https://github.com/leonorrebola9) 
+Leonor Rebola, nº 53663 \
+GitHub: [@leonorrebola9](https://github.com/leonorrebola9) \
 Universidade da Beira Interior, 2026.
