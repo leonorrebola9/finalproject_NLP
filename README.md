@@ -4,7 +4,7 @@ Aplicação que usa **modelos de linguagem em larga escala (LLMs)** para classif
 
 🔴 **Negativo** · 🟢 **Positivo** · 🟡 **Ambíguo** · ⚪ **Neutro**
 
-Os LLMs recebem apenas um *prompt*, sendo que qualidade foi medida no dataset **GoEmotions** (Google), comparando dois modelos e quatro estratégias de *prompting*.
+Os LLMs recebem apenas um *prompt*, sendo que a qualidade foi medida no dataset **GoEmotions** (Google), comparando dois modelos e quatro estratégias de *prompting*.
 
 
 ![Aplicação](figures/app_preview.png)
@@ -100,5 +100,6 @@ O plano gratuito do Gemini tem limites de pedidos por minuto e por dia. Os scrip
 
 Leonor Rebola, nº 53663 \
 GitHub: [@leonorrebola9](https://github.com/leonorrebola9) \
+
 Trabalho final da Unidade Curricular de **Processamento de Linguagem Natural** da **Licenciatura em Inteligência Artificial e Ciência de Dados**. \
 Universidade da Beira Interior, 2026.
