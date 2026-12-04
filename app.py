@@ -129,7 +129,6 @@ def colored_box(comment, sentiment):
     true = TRUE_SENTIMENT.get(comment)  # only for comments from the test sample
     check = ""
     if true:
-        mark = "✅" if true == sentiment else "❌"
         check = f'<span class="truth">Verdadeiro (GoEmotions): <b>{COLORS[true][2]}</b> {mark}</span>'
     return (
         f'<div class="card" style="background:{background}; border-left:5px solid {accent};">'
