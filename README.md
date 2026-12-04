@@ -97,7 +97,7 @@ Cada pasta de modelo tem os 4 *prompts* (`zero_shot.py`, `definitions.py`, `few_
 
 ## Autora
 
-Leonor Rebola, n.º 53663
+Leonor Rebola, n.º 53663 \
 GitHub: [@leonorrebola9](https://github.com/leonorrebola9)
 
 Trabalho final da Unidade Curricular de **Processamento de Linguagem Natural** da Licenciatura em Inteligência Artificial e Ciência de Dados. \
