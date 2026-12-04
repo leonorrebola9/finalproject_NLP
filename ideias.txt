@@ -14,74 +14,27 @@ relatório
 PARA O RELATÓRIO:
 O CONJUNTO DE TREINO FOI USADO PARA EXPLORAR O DATASET (ficheiro explore_dataset.py)
 
-VALIDAÇÃO
-=================LLLAMA===========================
+Summary (accuracy and per-sentiment values in %):
+
+       model           prompt     sample   n  accuracy  f1_macro  positive  negative  ambiguous  neutral  out_of_format
+  Gemma 3 4B        zero_shot validation 200      46.0      0.42        48        92         16       28              0
+  Gemma 3 4B      definitions validation 200      53.5      0.51        64        92         38       20              1
+  Gemma 3 4B         few_shot validation 200      53.5      0.51        56        94         46       18              1
+  Gemma 3 4B chain_of_thought validation 200      56.0      0.54        68        92         42       22              1
+Llama 3.1 8B        zero_shot validation 200      43.5      0.39        46        70          2       56              1
+Llama 3.1 8B      definitions validation 200      53.0      0.53        58        76         38       40              3
+Llama 3.1 8B         few_shot validation 200      56.0      0.54        64        90         28       42              1
+Llama 3.1 8B chain_of_thought validation 200      54.0      0.53        66        74         36       40              2
+  Mistral 7B        zero_shot validation 200      47.0      0.46        42        74         50       22              1
+  Mistral 7B      definitions validation 200      45.0      0.44        64        34         28       54              0
+  Mistral 7B         few_shot validation 200      56.5      0.54        56        88         62       20              0
+  Mistral 7B chain_of_thought validation 200      57.0      0.55        64        82         60       22              0
+  Gemma 3 4B         few_shot       test 600      50.8      0.47        63        93         37       11              0
+Llama 3.1 8B         few_shot       test 600      49.5      0.47        63        86         24       25              0
+  Mistral 7B         few_shot       test 600      54.2      0.51        62        80         58       17              0
 
 
-
-Model: llama3.1:8b | Prompt: definitions
-Accuracy: 53.0% (106/200)
-
-Correct answers per sentiment:
-  positive   29/50  (58%)
-  negative   38/50  (76%)
-  ambiguous  19/50  (38%)
-  neutral    20/50  (40%)
-
-True sentiment (rows) vs model's answer (columns):
-prediction  ambiguous  i  negative  neutral  positive
-sentiment                                            
-ambiguous          19  1        13       13         4
-negative            1  1        38        8         2
-neutral             6  1        13       20        10
-positive            1  0         8       12        29
-
-Model: llama3.1:8b | Prompt: few_shot
-Accuracy: 56.0% (112/200)
-
-Correct answers per sentiment:
-  positive   32/50  (64%)
-  negative   45/50  (90%)
-  ambiguous  14/50  (28%)
-  neutral    21/50  (42%)
-
-True sentiment (rows) vs model's answer (columns):
-prediction  ambiguous  comment  negative  neutral  positive
-sentiment                                                  
-ambiguous          14        0        15       15         6
-negative            2        0        45        3         0
-neutral             1        1        16       21        11
-positive            0        0        11        7        32
-
-
-
-
-MODElO A USAR: few-shot, pois foi aquele que reproduziu melhores resultados em ambos 
-os modelos
-
-
-
-
-
-TESTE
-=================OLLAMA===========================
-Model: llama3.1:8b | Prompt: few_shot | Sample: TEST
-Accuracy: 49.5% (297/600)
-
-Correct answers per sentiment:
-  positive   95/150  (63%)
-  negative   129/150  (86%)
-  ambiguous  36/150  (24%)
-  neutral    37/150  (25%)
-
-True sentiment (rows) vs model's answer (columns):
-prediction  ambiguous  negative  neutral  positive
-sentiment                                         
-ambiguous          36        50       42        22
-negative            2       129       11         8
-neutral             6        80       37        27
-positive            0        35       20        95
-
-falta correr o mistral e o gemma
-python src/mistral/run_all.py
-python src/gemma/run_all.py
+McNemar test (test sample):
+  Gemma 3 4B vs Llama 3.1 8B: only Gemma 3 4B right = 59, only Llama 3.1 8B right = 51, p = 0.505 (could be chance)
+  Gemma 3 4B vs Mistral 7B: only Gemma 3 4B right = 41, only Mistral 7B right = 61, p = 0.059 (could be chance)
+  Llama 3.1 8B vs Mistral 7B: only Llama 3.1 8B right = 48, only Mistral 7B right = 76, p = 0.015 (real difference)
