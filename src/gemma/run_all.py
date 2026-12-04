@@ -13,7 +13,8 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SCRIPTS = ["zero_shot.py", "definitions.py", "few_shot.py", "chain_of_thought.py", "few_shot_test.py"]
+SCRIPTS = ["zero_shot.py", "definitions.py", "few_shot.py", "chain_of_thought.py",
+           os.path.join("..", "final_evaluation", "gemma_few_shot.py")]  # final evaluation (test)
 
 for script in SCRIPTS:
     print(f"\n===== {script} =====")

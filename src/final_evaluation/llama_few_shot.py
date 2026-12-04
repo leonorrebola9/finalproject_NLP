@@ -1,32 +1,26 @@
 '''
-final_evaluation/gemini_few_shot.py
+final_evaluation/llama_few_shot.py
 
 FINAL EVALUATION on the TEST sample (240 comments), run only once.
 Uses the best prompt chosen on validation (few-shot): the definitions prompt plus 2 real examples per label,
-taken from the GoEmotions training set (never from validation or test).
+taken from the GoEmotions TRAINING set (never from validation or test).
 
-Saves the predictions to results/gemini/few_shot_test.csv and shows
+Saves the predictions to results/llama/few_shot_test.csv and shows
 the accuracy (overall and per sentiment).
 '''
 
-from dotenv import load_dotenv
-from google import genai
-from google.genai import types
+import ollama
 import pandas as pd
 import os
-import time
 
 # Project root = two levels above src/final_evaluation/
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 DATA_DIR = os.path.join(ROOT, "data")
-RESULTS_DIR = os.path.join(ROOT, "results", "gemini")  # each model has its own folder
+RESULTS_DIR = os.path.join(ROOT, "results", "llama")  # each model has its own folder
+
+MODEL = "llama3.1:8b"  # Llama 3.1 8B, runs locally with Ollama
 
 df = pd.read_csv(os.path.join(DATA_DIR, "sample_test.csv"))
-load_dotenv()  # Load environment variables from .env file
-client = genai.Client()  # finds GEMINI_API_KEY automatically
-
-MODEL = 'gemini-3.5-flash-lite'
-PAUSE = 4.5  # seconds between requests (free tier: max 15 requests per minute)
 STRATEGY = "few_shot"
 
 # Few-shot: definitions + 2 labeled examples per sentiment (from the training set)
@@ -63,12 +57,14 @@ PROMPT = (
 
 
 def classify(comment):
-    response = client.models.generate_content(
+    response = ollama.chat(
         model=MODEL,
-        contents=PROMPT.format(comment=comment),
-        config=types.GenerateContentConfig(temperature=0),  # same answer every time
+        messages=[{"role": "user", "content": PROMPT.format(comment=comment)}],
+        options={"temperature": 0},  # same answer every time
     )
-    return response.text.strip().lower().strip(".")  # "Negative." -> "negative"
+    text = response["message"]["content"].strip().lower()
+    # Small models sometimes add an explanation: keep only the first word
+    return text.split()[0].strip(".*,:!") if text else "invalid"  # "Negative." -> "negative"
 
 
 print(f"Model: {MODEL} | Prompt: {STRATEGY} | Sample: TEST\n")
@@ -76,23 +72,14 @@ print(f"Model: {MODEL} | Prompt: {STRATEGY} | Sample: TEST\n")
 predictions = []  # keep the answers
 for i, (_, row) in enumerate(df.iterrows(), start=1):
     print(f"[{i}/{len(df)}] Sending...")
-    for attempt in range(3):  # if the API fails (e.g. rate limit),
-        try:                  # wait 1 minute and try again (max 3 times)
-            prediction = classify(row["text"])
-            break
-        except Exception as e:
-            print(f"  Error ({str(e)[:40]}...). Waiting 60 seconds...")
-            time.sleep(60)
-    else:
-        prediction = "error"  # gave up on this comment
+    prediction = classify(row["text"])
     predictions.append(prediction)
-    print(f"  Gemini: {prediction}  |  True: {row['sentiment']}")
-    time.sleep(PAUSE)  # respect the requests-per-minute limit
+    print(f"  Ollama: {prediction}  |  True: {row['sentiment']}")
 
 # Save the results
 df["prediction"] = predictions
 os.makedirs(RESULTS_DIR, exist_ok=True)
-df.to_csv(os.path.join(RESULTS_DIR, f"gemini_{STRATEGY}_test.csv"), index=False)
+df.to_csv(os.path.join(RESULTS_DIR, f"{STRATEGY}_test.csv"), index=False)
 
 # Overall accuracy
 correct = df["prediction"] == df["sentiment"]
@@ -105,6 +92,6 @@ for sentiment in ["positive", "negative", "ambiguous", "neutral"]:
     part = correct[df["sentiment"] == sentiment]
     print(f"  {sentiment:<10} {part.sum():>2}/{len(part)}  ({part.mean():.0%})")
 
-# Confusion table: rows = true sentiment, columns = Gemini's answer
-print("\nTrue sentiment (rows) vs Gemini's answer (columns):")
+# Confusion table: rows = true sentiment, columns = model's answer
+print("\nTrue sentiment (rows) vs model's answer (columns):")
 print(pd.crosstab(df["sentiment"], df["prediction"]))
