@@ -15,74 +15,46 @@ PARA O RELATÓRIO:
 O CONJUNTO DE TREINO FOI USADO PARA EXPLORAR O DATASET (ficheiro explore_dataset.py)
 
 VALIDAÇÃO
-=================OLLAMA===========================
-Zero-shot:
-Accuracy: 43.0% (43/100)
+=================LLLAMA===========================
+
+
+
+Model: llama3.1:8b | Prompt: definitions
+Accuracy: 53.0% (106/200)
 
 Correct answers per sentiment:
-  positive   11/25  (44%)
-  negative   18/25  (72%)
-  ambiguous   1/25  (4%)
-  neutral    13/25  (52%)
-
-True sentiment (rows) vs model's answer (columns):
-prediction  ambiguous  negative  neutral  positive
-sentiment                                         
-ambiguous           1         7       16         1
-negative            1        18        6         0
-neutral             0         8       13         4
-positive            0         4       10        11
-
-Zero-shot com definições:
-Accuracy: 55.0% (55/100)
-
-Correct answers per sentiment:
-  positive   13/25  (52%)
-  negative   20/25  (80%)
-  ambiguous  10/25  (40%)
-  neutral    12/25  (48%)
+  positive   29/50  (58%)
+  negative   38/50  (76%)
+  ambiguous  19/50  (38%)
+  neutral    20/50  (40%)
 
 True sentiment (rows) vs model's answer (columns):
 prediction  ambiguous  i  negative  neutral  positive
 sentiment                                            
-ambiguous          10  0         7        6         2
-negative            1  1        20        2         1
-neutral             4  0         5       12         4
-positive            1  0         4        7        13
+ambiguous          19  1        13       13         4
+negative            1  1        38        8         2
+neutral             6  1        13       20        10
+positive            1  0         8       12        29
 
-Few-shot:
-Accuracy: 55.0% (55/100)
-
-Correct answers per sentiment:
-  positive   15/25  (60%)
-  negative   22/25  (88%)
-  ambiguous   7/25  (28%)
-  neutral    11/25  (44%)
-
-True sentiment (rows) vs model's answer (columns):
-prediction  ambiguous  negative  neutral  positive
-sentiment                                         
-ambiguous           7         8        9         1
-negative            1        22        2         0
-neutral             0         9       11         5
-positive            0         5        5        15
-
-Chain-of-Thought:
-Accuracy: 54.0% (54/100)
+Model: llama3.1:8b | Prompt: few_shot
+Accuracy: 56.0% (112/200)
 
 Correct answers per sentiment:
-  positive   18/25  (72%)
-  negative   18/25  (72%)
-  ambiguous   8/25  (32%)
-  neutral    10/25  (40%)
+  positive   32/50  (64%)
+  negative   45/50  (90%)
+  ambiguous  14/50  (28%)
+  neutral    21/50  (42%)
 
 True sentiment (rows) vs model's answer (columns):
-prediction  ambiguous  invalid  negative  neutral  positive
+prediction  ambiguous  comment  negative  neutral  positive
 sentiment                                                  
-ambiguous           8        0         7        7         3
-negative            0        1        18        4         2
-neutral             4        0         6       10         5
-positive            0        0         5        2        18
+ambiguous          14        0        15       15         6
+negative            2        0        45        3         0
+neutral             1        1        16       21        11
+positive            0        0        11        7        32
+
+
+
 
 MODElO A USAR: few-shot, pois foi aquele que reproduziu melhores resultados em ambos 
 os modelos
@@ -93,18 +65,23 @@ os modelos
 
 TESTE
 =================OLLAMA===========================
-Accuracy: 48.3% (116/240)
+Model: llama3.1:8b | Prompt: few_shot | Sample: TEST
+Accuracy: 49.5% (297/600)
 
 Correct answers per sentiment:
-  positive   36/60  (60%)
-  negative   48/60  (80%)
-  ambiguous  17/60  (28%)
-  neutral    15/60  (25%)
+  positive   95/150  (63%)
+  negative   129/150  (86%)
+  ambiguous  36/150  (24%)
+  neutral    37/150  (25%)
 
 True sentiment (rows) vs model's answer (columns):
 prediction  ambiguous  negative  neutral  positive
 sentiment                                         
-ambiguous          17        20       14         9
-negative            0        48        8         4
-neutral             0        30       15        15
-positive            0        16        8        36
+ambiguous          36        50       42        22
+negative            2       129       11         8
+neutral             6        80       37        27
+positive            0        35       20        95
+
+falta correr o mistral e o gemma
+python src/mistral/run_all.py
+python src/gemma/run_all.py
