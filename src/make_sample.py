@@ -56,5 +56,5 @@ def make_sample(split, n_per_sentiment):
 
 
 
-make_sample("validation", n_per_sentiment=25)  # 100 comments to improve the prompts
-make_sample("test", n_per_sentiment=60)        # 240 comments for the final evaluation
+make_sample("validation", n_per_sentiment=50)   # 200 comments to choose/compare the prompts
+make_sample("test", n_per_sentiment=150)        # 600 comments for the final evaluation
