@@ -1,12 +1,14 @@
 '''
 compare_results.py
 
-Reads every results CSV (results/gemini/ and results/ollama/) and builds
+Reads every results CSV (one folder per model in results/) and builds
 the tables and figures for the report:
 1) summary table: accuracy, F1 macro, accuracy per sentiment and number of
    out-of-format answers, for every model x prompt x sample;
 2) chart comparing the prompts on the validation sample;
 3) confusion matrices of the final evaluation (test sample).
+
+Nothing is sent to the LLMs: it only reads the saved predictions.
 '''
 
 import pandas as pd
@@ -18,7 +20,11 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 RESULTS_DIR = os.path.join(ROOT, "results")
 FIGURES_DIR = os.path.join(ROOT, "figures")
 
-MODELS = {"gemini": "Gemini 3.5 flash-lite", "ollama": "Llama 3.1 8B"}
+# Readable names for the result folders (any other folder uses its own name)
+NAMES = {"llama": "Llama 3.1 8B", "mistral": "Mistral 7B", "gemma": "Gemma 3 4B"}
+MODELS = {folder: NAMES.get(folder, folder)
+          for folder in sorted(os.listdir(RESULTS_DIR))
+          if os.path.isdir(os.path.join(RESULTS_DIR, folder))}
 PROMPTS = ["zero_shot", "definitions", "few_shot", "chain_of_thought"]
 SENTIMENTS = ["positive", "negative", "ambiguous", "neutral"]
 
@@ -42,8 +48,8 @@ for folder, model_name in MODELS.items():
     for file in sorted(os.listdir(os.path.join(RESULTS_DIR, folder))):
         if not file.endswith(".csv"):
             continue
-        # file names like "few_shot_test.csv" (or "gemini_few_shot_test.csv")
-        name = file.removesuffix(".csv").removeprefix(f"{folder}_")
+        # file names like "few_shot_test.csv" (or "ollama_few_shot_test.csv")
+        name = file.removesuffix(".csv").removeprefix(f"{folder}_").removeprefix("ollama_")
         prompt, sample = name.rsplit("_", 1)
 
         df = pd.read_csv(os.path.join(RESULTS_DIR, folder, file))
@@ -77,7 +83,7 @@ os.makedirs(FIGURES_DIR, exist_ok=True)
 validation = summary[summary["sample"] == "validation"]
 if not validation.empty:
     table = validation.pivot(index="prompt", columns="model", values="accuracy").reindex(PROMPTS)
-    ax = table.plot(kind="bar", figsize=(8, 5), color=["#A03AAB", "#73ED89"], rot=0)
+    ax = table.plot(kind="bar", figsize=(9, 5), color=["#7B3FA0", "#D6609A", "#4C9F9F", "#F4A261"][:len(table.columns)], rot=0)
     for container, model in zip(ax.containers, table.columns):
         labels = [f"{v:.0f}%" if pd.notna(v) else "" for v in table[model]]  # no label if missing
         ax.bar_label(container, labels=labels, padding=2)
@@ -105,7 +111,7 @@ for folder, model_name in MODELS.items():
             index=SENTIMENTS, columns=columns, fill_value=0)
 
         fig, ax = plt.subplots(figsize=(6, 5))
-        ax.imshow(matrix.values, cmap="Purples")
+        ax.imshow(matrix.values, cmap="Blues")
         ax.set_xticks(range(len(columns)), columns)
         ax.set_yticks(range(len(SENTIMENTS)), SENTIMENTS)
         for i in range(matrix.shape[0]):
