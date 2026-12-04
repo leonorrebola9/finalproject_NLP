@@ -15,7 +15,7 @@ O sistema não é treinado: os LLMs recebem apenas um *prompt*. **Tudo corre loc
 
 - **Três LLMs locais à escolha:** Llama 3.1 8B (Meta), Mistral 7B (Mistral AI) e Gemma 3 4B (Google).
 - **Dois modos:** um comentário por linha, ou texto corrido dividido automaticamente em frases.
-- **Comentários do conjunto de teste:** permite escolher um comentário do GoEmotions e comparar a resposta do modelo com o sentimento verdadeiro (✅/❌).
+- **Comentários do conjunto de teste:** permite escolher um comentário do GoEmotions e comparar a resposta do modelo com o sentimento verdadeiro.
 - Aceita qualquer comentário escrito pelo utilizador. A avaliação foi feita em inglês.
 
 ## Resultados principais
