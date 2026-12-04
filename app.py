@@ -9,25 +9,21 @@ The prompt stays in English (it is the one evaluated on GoEmotions).
 
 Uses the best prompt from the evaluation (few-shot).
 
-Run with:  python -m streamlit run app.py
+Run with:  streamlit run src/app.py
 '''
 
 import html
 import os
 import re
-import time
 import ollama
 import pandas as pd
 import streamlit as st
-from dotenv import load_dotenv
-from google import genai
-from google.genai import types
 
-load_dotenv()  # Gemini key from the .env file
-
+# Local LLMs (Ollama): everything runs on this computer, no external APIs
 MODELS = {
-    "Gemini 3.5 flash-lite (online)": "gemini-3.5-flash-lite",
-    "Llama 3.1 8B (local, Ollama)": "llama3.1:8b",
+    "Llama 3.1 8B (Meta)": "llama3.1:8b",
+    "Mistral 7B (Mistral AI)": "mistral:7b",
+    "Gemma 3 4B (Google)": "gemma3:4b",
 }
 
 # Background color, accent color and label of each sentiment
@@ -115,19 +111,10 @@ def split_sentences(text):
 
 
 def classify(comment, model):
-    prompt = PROMPT.format(comment=comment)
-    if model.startswith("gemini"):
-        client = genai.Client()  # finds GEMINI_API_KEY automatically
-        response = client.models.generate_content(
-            model=model,
-            contents=prompt,
-            config=types.GenerateContentConfig(temperature=0),
-        )
-        return clean(response.text)
     response = ollama.chat(
         model=model,
-        messages=[{"role": "user", "content": prompt}],
-        options={"temperature": 0},
+        messages=[{"role": "user", "content": PROMPT.format(comment=comment)}],
+        options={"temperature": 0},  # same answer every time
     )
     return clean(response["message"]["content"])
 
@@ -222,7 +209,7 @@ def add_test_comment():
 
 
 st.markdown(CSS, unsafe_allow_html=True)
-st.title("Marcador de Sentimentos para Comentários")
+st.title("Marcador de Sentimentos para Comentários do Reddit")
 legend = "".join(f'<span><i style="background:{COLORS[s][1]};"></i>{COLORS[s][2]}</span>'
                  for s in ["negative", "positive", "ambiguous", "neutral"])
 st.markdown(
@@ -287,13 +274,11 @@ with right:
                 try:
                     sentiment = classify(comment, MODELS[model_name])
                 except Exception as e:
-                    st.error(f"O modelo não conseguiu responder: {str(e)[:150]}")
+                    st.error("O modelo não conseguiu responder. Confirma que o Ollama está aberto e que o modelo "
+                             f"foi descarregado (ollama pull {MODELS[model_name]}). Detalhe: {str(e)[:150]}")
                     break
                 results.append((comment, sentiment))
                 progress.progress(i / len(comments), text=f"A classificar... {i}/{len(comments)}")
-                # Gemini free tier: max 15 requests per minute -> slow down for long lists
-                if MODELS[model_name].startswith("gemini") and len(comments) > 15:
-                    time.sleep(4.5)
             progress.empty()
 
             if results:
