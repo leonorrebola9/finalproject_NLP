@@ -3,7 +3,7 @@ llama/zero_shot.py
 
 Zero-shot prompt: only gives the model the list of labels.
 
-Saves the predictions to results/ollama/zero_shot_validation.csv and shows
+Saves the predictions to results/llama/zero_shot_validation.csv and shows
 the accuracy (overall and per sentiment).
 '''
 
@@ -11,13 +11,14 @@ import ollama
 import pandas as pd
 import os
 
-# Project root = two levels above src/ollama/
+# Project root = two levels above src/llama/
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 DATA_DIR = os.path.join(ROOT, "data")
-RESULTS_DIR = os.path.join(ROOT, "results", "ollama")  # each model has its own folder
+RESULTS_DIR = os.path.join(ROOT, "results", "llama")  # each model has its own folder
+
+MODEL = "llama3.1:8b"  # Llama 3.1 8B, runs locally with Ollama
 
 df = pd.read_csv(os.path.join(DATA_DIR, "sample_validation.csv"))
-MODEL = 'llama3.1:8b'  # runs locally with Ollama (no rate limits)
 STRATEGY = "zero_shot"
 
 # Zero-shot: only the list of labels
@@ -46,12 +47,12 @@ for i, (_, row) in enumerate(df.iterrows(), start=1):
     print(f"[{i}/{len(df)}] Sending...")
     prediction = classify(row["text"])
     predictions.append(prediction)
-    print(f"  llama: {prediction}  |  True: {row['sentiment']}")
+    print(f"  Ollama: {prediction}  |  True: {row['sentiment']}")
 
 # Save the results
 df["prediction"] = predictions
 os.makedirs(RESULTS_DIR, exist_ok=True)
-df.to_csv(os.path.join(RESULTS_DIR, f"llama_{STRATEGY}_validation.csv"), index=False)
+df.to_csv(os.path.join(RESULTS_DIR, f"{STRATEGY}_validation.csv"), index=False)
 
 # Overall accuracy
 correct = df["prediction"] == df["sentiment"]
