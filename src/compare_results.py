@@ -6,13 +6,18 @@ the tables and figures for the report:
 1) summary table: accuracy, F1 macro, accuracy per sentiment and number of
    out-of-format answers, for every model x prompt x sample;
 2) chart comparing the prompts on the validation sample;
-3) confusion matrices of the final evaluation (test sample).
+3) confusion matrices of the final evaluation (test sample);
+4) McNemar test: is the difference between two models on the test sample real or chance?
 
 Nothing is sent to the LLMs: it only reads the saved predictions.
 '''
 
+import itertools
+from math import comb
+
 import pandas as pd
 import matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap
 import os
 
 # Project root = one level above src/
@@ -27,6 +32,16 @@ MODELS = {folder: NAMES.get(folder, folder)
           if os.path.isdir(os.path.join(RESULTS_DIR, folder))}
 PROMPTS = ["zero_shot", "definitions", "few_shot", "chain_of_thought"]
 SENTIMENTS = ["positive", "negative", "ambiguous", "neutral"]
+
+# One color per model, used in every figure (bars and confusion matrices)
+MODEL_COLORS = {"Gemma 3 4B": "#7B3FA0", "Llama 3.1 8B": "#D6609A", "Mistral 7B": "#3E8E8E"}
+OTHER_COLORS = ["#F4A261", "#5B7DB1", "#8A8A8A"]  # for any extra model
+
+
+def model_color(model_name):
+    if model_name in MODEL_COLORS:
+        return MODEL_COLORS[model_name]
+    return OTHER_COLORS[hash(model_name) % len(OTHER_COLORS)]
 
 
 def f1_macro(df):
@@ -83,7 +98,7 @@ os.makedirs(FIGURES_DIR, exist_ok=True)
 validation = summary[summary["sample"] == "validation"]
 if not validation.empty:
     table = validation.pivot(index="prompt", columns="model", values="accuracy").reindex(PROMPTS)
-    ax = table.plot(kind="bar", figsize=(9, 5), color=["#7B3FA0", "#D6609A", "#4C9F9F", "#F4A261"][:len(table.columns)], rot=0)
+    ax = table.plot(kind="bar", figsize=(9, 5), color=[model_color(m) for m in table.columns], rot=0)
     for container, model in zip(ax.containers, table.columns):
         labels = [f"{v:.0f}%" if pd.notna(v) else "" for v in table[model]]  # no label if missing
         ax.bar_label(container, labels=labels, padding=2)
@@ -91,7 +106,7 @@ if not validation.empty:
     ax.set_ylim(0, 100)
     ax.set_xlabel("Prompt")
     ax.set_ylabel("Accuracy (%)")
-    ax.set_title("Prompt comparison (validation, 100 comments)", fontweight="bold")
+    ax.set_title(f"Prompt comparison (validation, {validation['n'].iloc[0]} comments)", fontweight="bold")
     ax.legend(title="Model")
     plt.tight_layout()
     plt.savefig(os.path.join(FIGURES_DIR, "prompt_comparison.png"), dpi=200)
@@ -111,14 +126,18 @@ for folder, model_name in MODELS.items():
             index=SENTIMENTS, columns=columns, fill_value=0)
 
         fig, ax = plt.subplots(figsize=(6, 5))
-        ax.imshow(matrix.values, cmap="Blues")
+        # color scale from white to the model's color
+        color = model_color(model_name)
+        darker = tuple(c * 0.55 for c in plt.matplotlib.colors.to_rgb(color))
+        cmap = LinearSegmentedColormap.from_list(model_name, ["#FFFFFF", color, darker])
+        ax.imshow(matrix.values, cmap=cmap)
         ax.set_xticks(range(len(columns)), columns)
         ax.set_yticks(range(len(SENTIMENTS)), SENTIMENTS)
         for i in range(matrix.shape[0]):
             for j in range(matrix.shape[1]):
                 value = matrix.values[i, j]
                 ax.text(j, i, value, ha="center", va="center",
-                        color="white" if value > matrix.values.max() / 2 else "black")
+                        color="white" if value > matrix.values.max() * 0.45 else "black")
         ax.set_xlabel("Model's answer")
         ax.set_ylabel("True sentiment")
         ax.set_title(f"{model_name} - test ({len(df)} comments)", fontweight="bold")
@@ -126,3 +145,23 @@ for folder, model_name in MODELS.items():
         plt.savefig(os.path.join(FIGURES_DIR, f"confusion_{folder}_test.png"), dpi=200)
         plt.close()
         print(f"Saved figures/confusion_{folder}_test.png")
+
+# 4) McNemar test (exact): compares two models on the SAME test comments.
+# Only the comments where exactly one of the two models is right matter.
+# p < 0.05 -> the difference between the two models is unlikely to be chance.
+test_correct = {}
+for folder, model_name in MODELS.items():
+    for file in os.listdir(os.path.join(RESULTS_DIR, folder)):
+        if file.endswith("_test.csv"):
+            df = pd.read_csv(os.path.join(RESULTS_DIR, folder, file)).sort_values("id")
+            test_correct[model_name] = (df["prediction"] == df["sentiment"]).to_numpy()
+
+if len(test_correct) > 1:
+    print("\nMcNemar test (test sample):")
+    for a, b in itertools.combinations(test_correct, 2):
+        only_a = int((test_correct[a] & ~test_correct[b]).sum())
+        only_b = int((~test_correct[a] & test_correct[b]).sum())
+        n, k = only_a + only_b, min(only_a, only_b)
+        p = min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n) if n else 1.0
+        verdict = "real difference" if p < 0.05 else "could be chance"
+        print(f"  {a} vs {b}: only {a} right = {only_a}, only {b} right = {only_b}, p = {p:.3f} ({verdict})")
