@@ -1,10 +1,10 @@
 # Marcador de Sentimentos para Comentários do Reddit
 
-Aplicação que usa **Modelos de Linguagem em Larga Escala (LLMs)** para classificar o sentimento de comentários do Reddit e marcá-los com o seguinte esquema de cores:
+Aplicação que usa **modelos de linguagem em larga escala (LLMs)** para classificar o sentimento de comentários do Reddit e marcá-los com o seguinte esquema de cores:
 
 🔴 **Negativo** · 🟢 **Positivo** · 🟡 **Ambíguo** · ⚪ **Neutro**
 
-Os LLMs recebem apenas um *prompt*, sendo que a qualidade foi medida no dataset **GoEmotions** (Google), comparando dois modelos e quatro estratégias de *prompting*.
+O sistema não é treinado: os LLMs recebem apenas um *prompt*. **Tudo corre localmente**, no próprio computador, através do [Ollama](https://ollama.com), sem APIs externas. A qualidade foi medida no dataset **GoEmotions** (Google), comparando três modelos e quatro estratégias de *prompting*.
 
 
 ![Aplicação](figures/app_preview.png)
@@ -13,21 +13,22 @@ Os LLMs recebem apenas um *prompt*, sendo que a qualidade foi medida no dataset 
 
 ## Funcionalidades
 
-- **Dois LLMs à escolha:** Gemini 3.5 flash-lite (online, via API) ou Llama 3.1 8B (local, via Ollama).
+- **Três LLMs locais à escolha:** Llama 3.1 8B (Meta), Mistral 7B (Mistral AI) e Gemma 3 4B (Google).
 - **Dois modos:** um comentário por linha, ou texto corrido dividido automaticamente em frases.
 - **Comentários do conjunto de teste:** permite escolher um comentário do GoEmotions e comparar a resposta do modelo com o sentimento verdadeiro (✅/❌).
 - Aceita qualquer comentário escrito pelo utilizador. A avaliação foi feita em inglês.
 
 ## Resultados principais
 
-Avaliação final no conjunto de teste (240 comentários, 60 por sentimento), com o *prompt* few-shot:
+Avaliação final no conjunto de teste (600 comentários, 150 por sentimento), com o *prompt* few-shot:
 
 | Modelo | Accuracy | F1 macro |
 |---|---|---|
-| **Gemini 3.5 flash-lite** | **59,6%** | **0,59** |
-| Llama 3.1 8B (Ollama) | 48,3% | 0,46 |
+| **Mistral 7B** | **54,2%** | **0,51** |
+| Gemma 3 4B | 50,8% | 0,47 |
+| Llama 3.1 8B | 49,5% | 0,47 |
 
-Na validação, explicar o significado de cada categoria no *prompt* foi o que mais melhorou os resultados (+13 pontos). Exemplos (few-shot) e raciocínio passo a passo (chain-of-thought) não trouxeram ganhos significativos. Os resultados completos estão em `results/summary.csv` e na pasta `figures/`.
+Na validação, explicar o significado de cada categoria no *prompt* foi o que mais melhorou os resultados. Exemplos (few-shot) e raciocínio passo a passo (chain-of-thought) não trouxeram ganhos significativos. Os resultados completos estão em `results/summary.csv` e na pasta `figures/`.
 
 ## Estrutura do projeto
 
@@ -37,18 +38,19 @@ Na validação, explicar o significado de cada categoria no *prompt* foi o que m
 ├── requirements.txt            # bibliotecas necessárias
 ├── data/                       # dados do GoEmotions e amostras (validação e teste)
 ├── figures/                    # gráficos e matrizes de confusão
-├── results/
-│   ├── gemini/                 # respostas do Gemini (CSV)
-│   ├── ollama/                 # respostas do Llama (CSV)
+├── results/                    # respostas de cada modelo (CSV)
+│   ├── llama/                  
+│   ├── mistral/
+│   ├── gemma/
 │   └── summary.csv             # tabela-resumo de todas as experiências
 └── src/
     ├── load_dataset.py         # 1. descarrega o GoEmotions
     ├── explore_dataset.py      # 2. exploração do dataset
     ├── make_sample.py          # 3. cria as amostras equilibradas
-    ├── gemini/                 # 4. experiências com o Gemini (4 prompts)
-    ├── ollama/                 # 4. experiências com o Llama (4 prompts)
-    ├── final_evaluation/       # 5. avaliação final no conjunto de teste
-    └── compare_results.py      # 6. tabelas e figuras
+    ├── llama/                  # 4. experiências com o Llama 3.1 8B
+    ├── mistral/                # 4. experiências com o Mistral 7B
+    ├── gemma/                  # 4. experiências com o Gemma 3 4B
+    └── compare_results.py      # 5. tabelas e figuras
 ```
 
 ## Instalação
@@ -60,14 +62,11 @@ Requer **Python 3.10+**.
    pip install -r requirements.txt
    ```
 
-2. **Gemini:** criar uma chave em [Google AI Studio](https://aistudio.google.com) e guardá-la num ficheiro `.env` na raiz do projeto:
-   ```
-   GEMINI_API_KEY=a_tua_chave
-   ```
-
-3. **Llama (opcional):** instalar o [Ollama](https://ollama.com) e descarregar o modelo:
+2. Instalar o [Ollama](https://ollama.com) e descarregar os modelos:
    ```bash
    ollama pull llama3.1:8b
+   ollama pull mistral:7b
+   ollama pull gemma3:4b
    ```
 
 ## Utilização
@@ -82,14 +81,13 @@ streamlit run app.py
 python src/load_dataset.py
 python src/explore_dataset.py
 python src/make_sample.py
-python src/gemini/zero_shot.py          # e definitions.py, few_shot.py, chain_of_thought.py
-python src/ollama/zero_shot.py          # idem
-python src/final_evaluation/gemini_few_shot.py
-python src/final_evaluation/ollama_few_shot.py
+python src/llama/run_all.py
+python src/mistral/run_all.py
+python src/gemma/run_all.py
 python src/compare_results.py
 ```
 
-O plano gratuito do Gemini tem limites de pedidos por minuto e por dia. Os scripts fazem pausas automáticas entre pedidos.
+Cada pasta de modelo tem os 4 *prompts* (`zero_shot.py`, `definitions.py`, `few_shot.py`, `chain_of_thought.py`, avaliados na validação) e a avaliação final (`few_shot_test.py`, no conjunto de teste). O `run_all.py` corre-os todos por ordem; também se podem correr um a um. Os resultados de cada modelo ficam em `results/<modelo>/`.
 
 ## Dados
 
@@ -99,8 +97,8 @@ O plano gratuito do Gemini tem limites de pedidos por minuto e por dia. Os scrip
 
 ## Autora
 
-Leonor Rebola, nº 53663 \
+Leonor Rebola, n.º 53663
 GitHub: [@leonorrebola9](https://github.com/leonorrebola9)
 
-Trabalho final da Unidade Curricular de **Processamento de Linguagem Natural** da **Licenciatura em Inteligência Artificial e Ciência de Dados**. \
+Trabalho final da Unidade Curricular de **Processamento de Linguagem Natural** da Licenciatura em Inteligência Artificial e Ciência de Dados. \
 Universidade da Beira Interior, 2026.
