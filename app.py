@@ -9,7 +9,7 @@ The prompt stays in English (it is the one evaluated on GoEmotions).
 
 Uses the best prompt from the evaluation (few-shot).
 
-Run with:  streamlit run src/app.py
+Run with:  python -m streamlit run app.py
 '''
 
 import html
