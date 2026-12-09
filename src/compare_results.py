@@ -145,23 +145,3 @@ for folder, model_name in MODELS.items():
         plt.savefig(os.path.join(FIGURES_DIR, f"confusion_{folder}_test.png"), dpi=200)
         plt.close()
         print(f"Saved figures/confusion_{folder}_test.png")
-
-# 4) McNemar test (exact): compares two models on the SAME test comments.
-# Only the comments where exactly one of the two models is right matter.
-# p < 0.05 -> the difference between the two models is unlikely to be chance.
-test_correct = {}
-for folder, model_name in MODELS.items():
-    for file in os.listdir(os.path.join(RESULTS_DIR, folder)):
-        if file.endswith("_test.csv"):
-            df = pd.read_csv(os.path.join(RESULTS_DIR, folder, file)).sort_values("id")
-            test_correct[model_name] = (df["prediction"] == df["sentiment"]).to_numpy()
-
-if len(test_correct) > 1:
-    print("\nMcNemar test (test sample):")
-    for a, b in itertools.combinations(test_correct, 2):
-        only_a = int((test_correct[a] & ~test_correct[b]).sum())
-        only_b = int((~test_correct[a] & test_correct[b]).sum())
-        n, k = only_a + only_b, min(only_a, only_b)
-        p = min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n) if n else 1.0
-        verdict = "real difference" if p < 0.05 else "could be chance"
-        print(f"  {a} vs {b}: only {a} right = {only_a}, only {b} right = {only_b}, p = {p:.3f} ({verdict})")
