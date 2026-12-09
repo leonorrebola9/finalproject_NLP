@@ -7,7 +7,6 @@ the tables and figures for the report:
    out-of-format answers, for every model x prompt x sample;
 2) chart comparing the prompts on the validation sample;
 3) confusion matrices of the final evaluation (test sample);
-4) McNemar test: is the difference between two models on the test sample real or chance?
 
 Nothing is sent to the LLMs: it only reads the saved predictions.
 '''
