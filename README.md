@@ -77,6 +77,11 @@ Requer **Python 3.10+**.
 streamlit run app.py
 ```
 
+ou
+```bash
+python -m streamlit run app.py
+```
+
 **Reproduzir as experiências**, pela ordem:
 ```bash
 python src/load_dataset.py
@@ -93,8 +98,6 @@ Cada pasta de modelo tem os 4 *prompts* (`zero_shot.py`, `definitions.py`, `few_
 ## Dados
 
 [GoEmotions](https://github.com/google-research/google-research/tree/master/goemotions) (Demszky et al., 2020): cerca de 58 mil comentários do Reddit anotados com 27 emoções + neutral. As emoções foram agrupadas em quatro sentimentos com o mapeamento oficial dos autores. Os comentários com emoções de sentimentos diferentes ("mistos") foram excluídos da avaliação.
-
-> Demszky, D., Movshovitz-Attias, D., Ko, J., Cowen, A., Nemade, G., & Ravi, S. (2020). *GoEmotions: A Dataset of Fine-Grained Emotions*. ACL 2020.
 
 ## Autora
 
