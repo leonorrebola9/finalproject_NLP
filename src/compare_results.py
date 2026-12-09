@@ -145,3 +145,18 @@ for folder, model_name in MODELS.items():
         plt.savefig(os.path.join(FIGURES_DIR, f"confusion_{folder}_test.png"), dpi=200)
         plt.close()
         print(f"Saved figures/confusion_{folder}_test.png")
+
+# Comments that ALL models got wrong in the test sample
+test = {}
+for folder in sorted(os.listdir(RESULTS_DIR)):
+    path = os.path.join(RESULTS_DIR, folder, "few_shot_test.csv")
+    if os.path.exists(path):
+        test[folder] = pd.read_csv(path).sort_values("id").reset_index(drop=True)
+
+if len(test) > 1:
+    first = next(iter(test.values()))
+    all_wrong = pd.Series(True, index=first.index)
+    for df in test.values():
+        all_wrong &= df["prediction"] != df["sentiment"]
+    print(f"\nTest comments wrong in ALL models: {all_wrong.sum()} of {len(first)}")
+    print(first.loc[all_wrong, "sentiment"].value_counts().to_string())
