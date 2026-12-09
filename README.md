@@ -4,7 +4,8 @@ Aplicação que usa **modelo de Linguagem em Larga Escala (LLMs)** para classifi
 
 🔴 **Negativo** · 🟢 **Positivo** · 🟡 **Ambíguo** · ⚪ **Neutro**
 
-O sistema não é treinado: os LLMs recebem apenas um *prompt*. **Tudo corre localmente**, no próprio computador, através do [Ollama](https://ollama.com), sem APIs externas. A qualidade foi medida no dataset **GoEmotions** (Google), comparando três modelos e quatro estratégias de *prompting*.
+Os LLMs recebem apenas um *prompt* e **tudo corre localmente** no computador, através do [Ollama](https://ollama.com). \
+A qualidade foi medida no dataset **GoEmotions** (Google), comparando três modelos e quatro estratégias de *prompting*.
 
 
 ![Aplicação](figures/app_preview.png)
