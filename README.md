@@ -1,6 +1,6 @@
 # Marcador de Sentimentos para Comentários do Reddit
 
-Aplicação que usa **modelos de linguagem em larga escala (LLMs)** para classificar o sentimento de comentários do Reddit e marcá-los com o seguinte esquema de cores:
+Aplicação que usa **modelo de Linguagem em Larga Escala (LLMs)** para classificar o sentimento de comentários do Reddit e marcá-los com o seguinte esquema de cores:
 
 🔴 **Negativo** · 🟢 **Positivo** · 🟡 **Ambíguo** · ⚪ **Neutro**
 
@@ -13,7 +13,7 @@ O sistema não é treinado: os LLMs recebem apenas um *prompt*. **Tudo corre loc
 
 ## Funcionalidades
 
-- **Três LLMs locais à escolha:** Llama 3.1 8B (Meta), Mistral 7B (Mistral AI) e Gemma 3 4B (Google).
+- **Modelo:** Mistral 7B (Mistral AI), o LLM local com melhores resultados na avaliação, executado com o Ollama.
 - **Dois modos:** um comentário por linha, ou texto corrido dividido automaticamente em frases.
 - **Comentários do conjunto de teste:** permite escolher um comentário do GoEmotions e comparar a resposta do modelo com o sentimento verdadeiro.
 - Aceita qualquer comentário escrito pelo utilizador. A avaliação foi feita em inglês.
