@@ -19,11 +19,9 @@ import ollama
 import pandas as pd
 import streamlit as st
 
-# Local LLMs (Ollama): everything runs on this computer, no external APIs
+# Best model in the evaluation
 MODELS = {
-    "Llama 3.1 8B (Meta)": "llama3.1:8b",
     "Mistral 7B (Mistral AI)": "mistral:7b",
-    "Gemma 3 4B (Google)": "gemma3:4b",
 }
 
 # Background color, accent color and label of each sentiment
@@ -222,8 +220,8 @@ st.divider()
 left, right = st.columns([2, 3], gap="large")
 
 with left:
-    st.markdown('<div class="panel-title">Comentários</div>', unsafe_allow_html=True)
-    model_name = st.selectbox("Modelo (LLM)", list(MODELS))
+    model_name = "Mistral 7B (Mistral AI)"
+    st.markdown("**Modelo:** Mistral 7B (Mistral AI), executado localmente com o Ollama")
     mode = st.radio(
         "Modo",
         ["Um comentário por linha", "Texto corrido (dividir em frases)"],
