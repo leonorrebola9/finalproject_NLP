@@ -17,7 +17,8 @@ A qualidade foi medida no dataset **GoEmotions** (Google), comparando três mode
 - **Modelo:** Mistral 7B (Mistral AI), o LLM local com melhores resultados na avaliação, executado com o Ollama.
 - **Dois modos:** um comentário por linha, ou texto corrido dividido automaticamente em frases.
 - **Comentários do conjunto de teste:** permite escolher um comentário do GoEmotions e comparar a resposta do modelo com o sentimento verdadeiro.
-- Aceita qualquer comentário escrito pelo utilizador. A avaliação foi feita em inglês.
+- Aceita qualquer comentário escrito pelo utilizador. 
+- A avaliação foi feita em inglês.
 
 ## Resultados principais
 
@@ -29,7 +30,7 @@ Avaliação final no conjunto de teste (600 comentários, 150 por sentimento), c
 | Gemma 3 4B | 50,8% | 0,47 |
 | Llama 3.1 8B | 49,5% | 0,47 |
 
-Na validação, explicar o significado de cada categoria no *prompt* foi o que mais melhorou os resultados. Exemplos (few-shot) e raciocínio passo a passo (chain-of-thought) não trouxeram ganhos significativos. Os resultados completos estão em `results/summary.csv` e na pasta `figures/`.
+Na validação, explicar o significado de cada categoria no *prompt* foi o que mais melhorou os resultados. Exemplos (Few-Shot) e raciocínio passo a passo (Chain-of-Thought) não trouxeram ganhos significativos. Os resultados completos estão em `results/summary.csv` e na pasta `figures/`.
 
 ## Estrutura do projeto
 
