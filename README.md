@@ -39,6 +39,7 @@ Na validação, explicar o significado de cada categoria no *prompt* foi o que m
 ├── app.py                      # aplicação (Streamlit)
 ├── requirements.txt            # bibliotecas necessárias
 ├── data/                       # dados do GoEmotions e amostras (validação e teste)
+├── report/                     # relatório e guião de trabalho
 ├── figures/                    # gráficos e matrizes de confusão
 ├── results/                    # respostas de cada modelo (CSV)
 │   ├── llama/                  
