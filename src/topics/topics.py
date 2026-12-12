@@ -51,6 +51,6 @@ def name_topic(texts, max_examples=8):
     name = response["message"]["content"].strip().split("\n")[0]
     name = re.sub(r"\(.*?\)", "", name)              # remove explanations in brackets
     name = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", name)  # "SocialMediaHumor" -> "Social Media Humor"
-    name = name.replace("_", " ")
+    name = name.replace("_", " ")                     # "Politica_Humorosa" -> "Politica Humorosa"
     name = name.strip(' ."*\'“”')
     return " ".join(name.split()[:5]) or "Sem nome"
