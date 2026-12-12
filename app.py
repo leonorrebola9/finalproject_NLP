@@ -2,10 +2,11 @@
 app.py
 
 Sentiment marker for social media comments (interface in Portuguese).
-Three modes:
-    - one comment per line, written by the user
-    - running text, split into sentences
+The sidebar has the settings; the main page has the input and the results.
+Three sources of comments:
     - comments of a YouTube video, collected with the YouTube Data API v3
+    - comments written by the user (one per line)
+    - running text, split into sentences
 Each comment is shown with the color of its sentiment:
     red = negative, green = positive, yellow = ambiguous, gray = neutral
 The prompt stays in English (it is the one evaluated on GoEmotions).
@@ -19,7 +20,9 @@ import html
 import os
 import re
 import sys
+import altair as alt
 import ollama
+import pandas as pd
 import streamlit as st
 
 # Functions to get comments from YouTube (src/youtube/youtube_api.py)
@@ -27,14 +30,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(HERE, "src", "youtube"))
 from youtube_api import get_video_id, get_comments
 
+# Functions to group comments into topics (src/topics/topics.py)
+sys.path.append(os.path.join(HERE, "src", "topics"))
+from topics import find_topics, name_topic
+
 # Best model in the evaluation
 MODEL_NAME = "Mistral 7B (Mistral AI)"
 MODEL = "mistral:7b"
 
-# Modes of the app
-MODE_LINES = "Um comentário por linha"
-MODE_TEXT = "Texto corrido (dividir em frases)"
-MODE_YOUTUBE = "Vídeo do YouTube"
+# Sources of comments
+YOUTUBE = "🎬 Vídeo do YouTube"
+LINES = "✍️ Escrever comentários"
+TEXT = "📄 Texto corrido"
 
 # Background color, accent color and label of each sentiment
 COLORS = {
@@ -44,6 +51,10 @@ COLORS = {
     "neutral":   ("#F1F0F6", "#8E8AA8", "Neutro"),
     "unknown":   ("#FFFFFF", "#C9C6DA", "Desconhecido"),
 }
+SENTIMENTS = ["negative", "positive", "ambiguous", "neutral"]
+
+# Colors of the topics (clusters)
+TOPIC_COLORS = ["#7B3FA0", "#D6609A", "#3E8E8E", "#E08E3C", "#4A6FD1", "#8C6D3F"]
 
 EXAMPLES = """This is the best thing I've seen all week, thank you!
 What a waste of time, the devs clearly don't care about us.
@@ -98,6 +109,8 @@ PROMPT = (
 )
 
 
+# ---------- Classification ----------
+
 def clean(answer):
     """Keep only the first word of the answer: 'Negative.' -> 'negative'."""
     words = answer.strip().lower().split()
@@ -121,9 +134,34 @@ def classify(comment):
     return clean(response["message"]["content"])
 
 
+def classify_all(comments, source, likes=None):
+    """Classify the comments and save the results, so they stay on screen."""
+    if not comments:
+        st.warning("Não há comentários para classificar.")
+        return
+    results = []
+    progress = st.progress(0, text="A classificar...")
+    for i, comment in enumerate(comments):
+        try:
+            sentiment = classify(comment)
+        except Exception as e:
+            st.error("O modelo não conseguiu responder. Confirma que o Ollama está aberto e que o modelo "
+                     f"foi descarregado (ollama pull {MODEL}). Detalhe: {str(e)[:150]}")
+            break
+        results.append({"text": comment, "sentiment": sentiment,
+                         "likes": likes[i] if likes else None})
+        progress.progress((i + 1) / len(comments), text=f"A classificar... {i + 1}/{len(comments)}")
+    progress.empty()
+    if results:
+        st.session_state.results = pd.DataFrame(results)
+        st.session_state.source = source
+
+
+# ---------- HTML pieces ----------
+
 def colored_box(comment, sentiment, likes=None):
     background, accent, label = COLORS[sentiment]
-    extra = f'<span class="likes">👍 {likes}</span>' if likes is not None else ""
+    extra = f'<span class="likes">👍 {int(likes)}</span>' if likes is not None and not pd.isna(likes) else ""
     return (
         f'<div class="card" style="background:{background}; border-left:5px solid {accent};">'
         f'<span class="tag" style="background:{accent};">{label}</span>{extra}'
@@ -131,36 +169,107 @@ def colored_box(comment, sentiment, likes=None):
     )
 
 
-def highlighted_text(results):
+def highlighted_text(df):
     """The whole text, with each sentence highlighted in the color of its sentiment."""
     spans = ""
-    for sentence, sentiment in results:
+    for sentence, sentiment in zip(df["text"], df["sentiment"]):
         background, accent, label = COLORS[sentiment]
         spans += (f'<span class="hl" style="background:{background}; border-bottom:3px solid {accent};" '
                   f'title="{label}">{html.escape(sentence)}</span> ')
     return f'<div class="paragraph">{spans}</div>'
 
 
-def summary(results):
-    """Small cards with how many comments of each sentiment."""
+def summary(df):
+    """Small cards with how many comments of each sentiment (and the percentage)."""
     cards = ""
-    for s in ["negative", "positive", "ambiguous", "neutral"]:
+    for s in SENTIMENTS:
         _, accent, label = COLORS[s]
-        count = sum(1 for _, r in results if r == s)
+        count = int((df["sentiment"] == s).sum())
+        pct = round(100 * count / len(df))
         cards += (f'<div class="stat"><div class="dot" style="background:{accent};"></div>'
-                  f'<div><div class="stat-value">{count}</div><div class="stat-label">{label}</div></div></div>')
+                  f'<div><div class="stat-value">{count}</div>'
+                  f'<div class="stat-label">{label} · {pct}%</div></div></div>')
     return f'<div class="stats">{cards}</div>'
+
+
+def bar_chart(values, axis_title):
+    """Bar chart with one bar per sentiment, in the colors of the app."""
+    data = pd.DataFrame({
+        "Sentimento": [COLORS[s][2] for s in SENTIMENTS],
+        "Valor": [values.get(s, 0) for s in SENTIMENTS],
+        "Cor": [COLORS[s][1] for s in SENTIMENTS],
+    })
+    chart = alt.Chart(data).mark_bar(cornerRadiusTopLeft=5, cornerRadiusTopRight=5).encode(
+        x=alt.X("Sentimento", sort=None, title=None, axis=alt.Axis(labelAngle=0)),
+        y=alt.Y("Valor", title=axis_title, axis=alt.Axis(tickMinStep=1, format="d")),
+        color=alt.Color("Cor", scale=None, legend=None),
+        tooltip=["Sentimento", "Valor"],
+    ).properties(height=280)
+    st.altair_chart(chart, use_container_width=True)
+
+
+@st.cache_data(show_spinner=False)
+def get_topics(texts, n_topics):
+    """Group the comments into topics and name each one (saved, so it only runs once)."""
+    labels, points = find_topics(list(texts), n_topics)
+    names = []
+    for k in range(n_topics):
+        group = [t for t, label in zip(texts, labels) if label == k]
+        names.append(f"{k + 1}. {name_topic(group)}")
+    return [names[label] for label in labels], points, names
+
+
+def topics_chart(df, names):
+    """Horizontal stacked bars: how many comments of each sentiment in each topic."""
+    data = df.groupby(["topic", "sentiment"]).size().reset_index(name="Comentários")
+    data["Sentimento"] = data["sentiment"].map(lambda s: COLORS[s][2])
+    labels = [COLORS[s][2] for s in SENTIMENTS]
+    chart = alt.Chart(data).mark_bar().encode(
+        y=alt.Y("topic", sort=names, title=None,
+                axis=alt.Axis(labelOverlap=False, labelLimit=300, labelFontSize=13)),
+        x=alt.X("Comentários", title="Comentários", axis=alt.Axis(tickMinStep=1, format="d")),
+        color=alt.Color("Sentimento", scale=alt.Scale(domain=labels, range=[COLORS[s][1] for s in SENTIMENTS]),
+                        legend=alt.Legend(orient="top", title=None)),
+        order=alt.Order("sentiment_order:Q"),
+        tooltip=["topic", "Sentimento", "Comentários"],
+    ).transform_calculate(
+        sentiment_order=f"indexof({labels}, datum.Sentimento)"
+    ).properties(height=70 * len(names))
+    st.altair_chart(chart, use_container_width=True)
+
+
+def map_chart(df, names, color_by):
+    """Map of the comments in 2D: comments that are close talk about similar things."""
+    data = df.copy()
+    data["Sentimento"] = data["sentiment"].map(lambda s: COLORS[s][2])
+    data["Comentário"] = data["text"].str.slice(0, 120)
+    if color_by == "Tema":
+        color = alt.Color("topic", title=None, legend=alt.Legend(orient="bottom", columns=2, labelLimit=300),
+                          scale=alt.Scale(domain=names, range=TOPIC_COLORS[:len(names)]))
+    else:
+        labels = [COLORS[s][2] for s in SENTIMENTS]
+        color = alt.Color("Sentimento", title=None, legend=alt.Legend(orient="bottom"),
+                          scale=alt.Scale(domain=labels, range=[COLORS[s][1] for s in SENTIMENTS]))
+    chart = alt.Chart(data).mark_circle(size=110, opacity=0.85).encode(
+        x=alt.X("x", axis=None), y=alt.Y("y", axis=None), color=color,
+        tooltip=["Comentário", "topic", "Sentimento"],
+    ).properties(height=420)
+    st.altair_chart(chart, use_container_width=True)
+
+
+def section(title):
+    st.markdown(f'<div class="section">{title}</div>', unsafe_allow_html=True)
 
 
 CSS = """
 <style>
-.block-container {padding-top: 2rem; max-width: 1300px;}
-h1 {color: #5B2A86 !important;}
-.subtitle {color: #4A3A5C; font-size: 1.05rem; margin: -6px 0 6px 0;}
+.block-container {padding-top: 2rem; max-width: 1100px;}
+h1 {color: #5B2A86 !important; margin-bottom: 0 !important;}
+.subtitle {color: #4A3A5C; font-size: 1.05rem; margin: 2px 0 8px 0;}
 .legend {display: flex; gap: 18px; flex-wrap: wrap;}
 .legend span {display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; color: #4A3A5C;}
 .legend i {width: 11px; height: 11px; border-radius: 50%; display: inline-block;}
-.panel-title {font-size: 1.1rem; font-weight: 600; color: #5B2A86; margin-bottom: 8px;}
+.section {font-size: 1.2rem; font-weight: 600; color: #5B2A86; margin: 6px 0 8px 0;}
 .card {padding: 12px 16px; margin: 10px 0; border-radius: 10px;
        box-shadow: 0 1px 3px rgba(91, 42, 134, 0.10);}
 .tag {color: white; font-size: 0.75rem; font-weight: 600; padding: 2px 10px;
@@ -170,126 +279,182 @@ h1 {color: #5B2A86 !important;}
 .hl {padding: 3px 4px; border-radius: 4px;}
 .likes {float: right; font-size: 0.82rem; color: #4A3A5C;}
 .comment {margin-top: 8px; color: #2D1B3D; font-size: 0.98rem;}
-.stats {display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 8px;}
-.stat {background: white; border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px;
+.stats {display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 6px 0 14px 0;}
+.stat {background: white; border-radius: 12px; padding: 14px 16px; display: flex; gap: 12px;
        align-items: center; box-shadow: 0 1px 3px rgba(91, 42, 134, 0.10);}
 .dot {width: 12px; height: 12px; border-radius: 50%;}
-.stat-value {font-size: 1.5rem; font-weight: 700; color: #2D1B3D; line-height: 1;}
-.stat-label {font-size: 0.85rem; color: #6B5A7A;}
-.empty {background: white; border: 2px dashed #DCC6EA; border-radius: 12px; padding: 40px;
-        text-align: center; color: #6B5A7A;}
+.stat-value {font-size: 1.6rem; font-weight: 700; color: #2D1B3D; line-height: 1;}
+.stat-label {font-size: 0.85rem; color: #6B5A7A; margin-top: 2px;}
+.empty {background: white; border: 2px dashed #DCC6EA; border-radius: 12px; padding: 36px;
+        text-align: center; color: #6B5A7A; line-height: 1.8;}
+.side-legend {display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; color: #4A3A5C;}
+.side-legend i {width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px;}
 </style>
 """
 
 
-# ---------- Interface ----------
+# ---------- Page ----------
 st.set_page_config(page_title="Marcador de Sentimentos", page_icon="🔖", layout="wide")
-
-
-def load_examples():
-    st.session_state.text = EXAMPLE_TEXT if st.session_state.get("mode") == MODE_TEXT else EXAMPLES
-
-
-def clear():
-    st.session_state.text = ""
-
-
 st.markdown(CSS, unsafe_allow_html=True)
-st.title("Marcador de Sentimentos para Comentários de Redes Sociais")
-legend = "".join(f'<span><i style="background:{COLORS[s][1]};"></i>{COLORS[s][2]}</span>'
-                 for s in ["negative", "positive", "ambiguous", "neutral"])
-st.markdown(
-    f'<p class="subtitle">Cada comentário é avaliado por um modelo de linguagem (LLM) '
-    f'e marcado com a cor do seu sentimento</p>'
-    f'<div class="legend">{legend}</div>',
-    unsafe_allow_html=True,
-)
+
+
+# ----- Sidebar: settings -----
+with st.sidebar:
+    st.markdown("## 🔖 Marcador de Sentimentos")
+    st.divider()
+
+    source = st.radio("**Origem dos comentários**", [YOUTUBE, LINES, TEXT])
+
+    if source == YOUTUBE:
+        n_comments = st.slider("**Número de comentários**", 10, 100, 30, step=10,
+                               help="São recolhidos os comentários mais relevantes do vídeo. "
+                                    "Quantos mais comentários, mais demora a classificação.")
+        n_topics = st.slider("**Número de temas**", 2, 6, 3,
+                             help="Os comentários são agrupados neste número de temas (clusters).")
+
+    st.divider()
+    st.markdown("**Cores**")
+    st.markdown('<div class="side-legend">' + "".join(
+        f'<span><i style="background:{COLORS[s][1]};"></i>{COLORS[s][2]}</span>' for s in SENTIMENTS
+    ) + '</div>', unsafe_allow_html=True)
+
+    st.divider()
+    st.markdown(f"**Modelo:** {MODEL_NAME}")
+    st.caption("Executado localmente com o Ollama, com o prompt few-shot. "
+               "Foi o melhor modelo na avaliação com o GoEmotions (comentários em inglês), "
+               "por isso funciona melhor com textos em inglês.")
+
+
+# ----- Header -----
+st.title("Marcador de Sentimentos")
+st.markdown('<p class="subtitle">Comentários de redes sociais marcados com a cor do seu sentimento '
+            'por um modelo de linguagem (LLM) local</p>', unsafe_allow_html=True)
 st.divider()
 
-left, right = st.columns([2, 3], gap="large")
 
-with left:
-    st.markdown(f"**Modelo:** {MODEL_NAME}, executado localmente com o Ollama")
-    mode = st.radio("Modo", [MODE_LINES, MODE_TEXT, MODE_YOUTUBE], key="mode", horizontal=True)
-
-    if mode == MODE_YOUTUBE:
-        link = st.text_input(
-            "Cola aqui o link de um vídeo do YouTube:",
-            placeholder="Ex.: https://www.youtube.com/watch?v=wE0eOWTJi3E",
-        )
-        n_comments = st.slider("Número de comentários a analisar:", 10, 100, 30, step=10)
-        st.caption("São recolhidos os comentários mais relevantes do vídeo. "
-                   "Quantos mais comentários, mais demora a classificação.")
-        classify_clicked = st.button("Classificar", type="primary", use_container_width=True)
-    else:
-        text = st.text_area(
-            "Escreve aqui os teus comentários (um por linha):" if mode == MODE_LINES
-            else "Escreve ou cola aqui um texto (será dividido em frases):",
-            key="text",
-            height=260,
-            placeholder="Ex.: This update is amazing, great job!\nEx.: Why does this keep crashing?",
-        )
-        b1, b2, b3 = st.columns(3)
-        b1.button("Exemplos", on_click=load_examples, use_container_width=True)
-        b2.button("Limpar", on_click=clear, use_container_width=True)
-        classify_clicked = b3.button("Classificar", type="primary", use_container_width=True)
-
-    st.caption("A avaliação do modelo foi feita com comentários em inglês (GoEmotions).")
-
-with right:
-    st.markdown('<div class="panel-title">Resultado</div>', unsafe_allow_html=True)
-    if not classify_clicked:
-        st.markdown('<div class="empty">Os comentários classificados aparecem aqui.</div>',
-                    unsafe_allow_html=True)
-        st.stop()
-
-    # 1) Get the comments to classify
-    likes = None
-    if mode == MODE_YOUTUBE:
+# ----- Input (depends on the source chosen in the sidebar) -----
+if source == YOUTUBE:
+    section("Vídeo a analisar")
+    c1, c2 = st.columns([4, 1], vertical_alignment="bottom")
+    link = c1.text_input("Link do vídeo do YouTube:", placeholder="https://www.youtube.com/watch?v=...")
+    if c2.button("Analisar", type="primary", use_container_width=True):
         video_id = get_video_id(link)
         if not video_id:
             st.warning("Não reconheci o link. Usa um link do tipo https://www.youtube.com/watch?v=...")
-            st.stop()
-        try:
-            with st.spinner("A recolher comentários do YouTube..."):
-                youtube_comments = get_comments(video_id, max_comments=n_comments)
-        except Exception as e:
-            st.error("Não foi possível obter os comentários. Confirma a chave YOUTUBE_API_KEY no ficheiro .env "
-                     f"e se o vídeo tem os comentários ativos. Detalhe: {str(e)[:150]}")
-            st.stop()
-        comments = [c["text"] for c in youtube_comments]
-        likes = [c["likes"] for c in youtube_comments]
-    elif mode == MODE_LINES:
-        comments = [line.strip() for line in text.splitlines() if line.strip()]
+        else:
+            try:
+                with st.spinner("A recolher comentários do YouTube..."):
+                    youtube_comments = get_comments(video_id, max_comments=n_comments)
+                classify_all([c["text"] for c in youtube_comments], YOUTUBE,
+                             likes=[c["likes"] for c in youtube_comments])
+            except Exception as e:
+                st.error("Não foi possível obter os comentários. Confirma a chave YOUTUBE_API_KEY no ficheiro "
+                         f".env e se o vídeo tem os comentários ativos. Detalhe: {str(e)[:150]}")
+
+elif source == LINES:
+    section("Comentários a analisar")
+    st.text_area("Escreve um comentário por linha:", key="text_lines", height=170,
+                 placeholder="This update is amazing, great job!\nWhy does this keep crashing?")
+    b1, b2, _, b3 = st.columns([1, 1, 2, 1])
+    b1.button("Exemplos", use_container_width=True,
+              on_click=lambda: st.session_state.update(text_lines=EXAMPLES))
+    b2.button("Limpar", use_container_width=True,
+              on_click=lambda: st.session_state.update(text_lines=""))
+    if b3.button("Analisar", type="primary", use_container_width=True):
+        lines = [line.strip() for line in st.session_state.text_lines.splitlines() if line.strip()]
+        classify_all(lines, LINES)
+
+else:
+    section("Texto a analisar")
+    st.text_area("Escreve ou cola um texto (será dividido em frases):", key="text_paragraph", height=170)
+    b1, b2, _, b3 = st.columns([1, 1, 2, 1])
+    b1.button("Exemplo", use_container_width=True,
+              on_click=lambda: st.session_state.update(text_paragraph=EXAMPLE_TEXT))
+    b2.button("Limpar", use_container_width=True,
+              on_click=lambda: st.session_state.update(text_paragraph=""))
+    if b3.button("Analisar", type="primary", use_container_width=True):
+        classify_all(split_sentences(st.session_state.text_paragraph), TEXT)
+
+st.divider()
+
+
+# ----- Results -----
+section("Resultado")
+
+# Only show results that belong to the source chosen in the sidebar
+if st.session_state.get("source") != source:
+    st.markdown('<div class="empty">Ainda não há resultados.<br>'
+                'Preenche o campo acima e carrega em <b>Analisar</b>.</div>', unsafe_allow_html=True)
+    st.stop()
+
+df = st.session_state.results
+st.markdown(summary(df), unsafe_allow_html=True)
+
+# Choose what to see (a radio keeps the choice when the page reloads, unlike st.tabs)
+COMMENTS, TOPICS, CHARTS = "💬 Comentários", "🧩 Temas", "📊 Gráficos"
+views = [COMMENTS, TOPICS, CHARTS] if source == YOUTUBE else [COMMENTS, CHARTS]
+view = st.radio("Ver:", views, horizontal=True, key="view", label_visibility="collapsed")
+st.write("")
+
+if view == COMMENTS:
+    if source == TEXT:
+        st.markdown(highlighted_text(df), unsafe_allow_html=True)
+        st.caption("Frase a frase:")
+
+    f1, f2 = st.columns([3, 1])
+    chosen = f1.multiselect("Mostrar:", SENTIMENTS, default=SENTIMENTS, format_func=lambda s: COLORS[s][2])
+    order = f2.selectbox("Ordenar por:", ["Ordem original", "Mais likes"]) if source == YOUTUBE else "Ordem original"
+
+    shown = df[df["sentiment"].isin(chosen)]
+    if order == "Mais likes":
+        shown = shown.sort_values("likes", ascending=False)
+
+    if shown.empty:
+        st.info("Nenhum comentário com os sentimentos escolhidos.")
     else:
-        comments = split_sentences(text)
+        st.markdown("".join(colored_box(r.text, r.sentiment, r.likes) for r in shown.itertuples()),
+                    unsafe_allow_html=True)
 
-    if not comments:
-        st.warning("Não há comentários para classificar.")
+if view == CHARTS:
+    counts = df["sentiment"].value_counts().to_dict()
+    if source == YOUTUBE:
+        c1, c2 = st.columns(2)
+        with c1:
+            st.markdown("**Número de comentários por sentimento**")
+            bar_chart(counts, "Comentários")
+        with c2:
+            st.markdown("**Likes recebidos por sentimento**")
+            bar_chart(df.groupby("sentiment")["likes"].sum().to_dict(), "Likes")
+        st.caption("Os likes mostram que sentimentos são mais apoiados pelos outros utilizadores.")
+    else:
+        st.markdown("**Número de comentários por sentimento**")
+        bar_chart(counts, "Comentários")
+
+if view == TOPICS:
+    if len(df) < 2 * n_topics:
+        st.info("São precisos mais comentários para os agrupar neste número de temas.")
         st.stop()
+    try:
+        with st.spinner("A agrupar os comentários por temas..."):
+            topic, points, names = get_topics(tuple(df["text"]), n_topics)
+    except Exception as e:
+        st.error("Não foi possível agrupar os comentários. Confirma que descarregaste o modelo "
+                 f"de embeddings (ollama pull nomic-embed-text). Detalhe: {str(e)[:150]}")
+        st.stop()
+    topics_df = df.assign(topic=topic, x=points[:, 0], y=points[:, 1])
 
-    # 2) Classify each comment
-    results = []
-    progress = st.progress(0, text="A classificar...")
-    for i, comment in enumerate(comments, start=1):
-        try:
-            sentiment = classify(comment)
-        except Exception as e:
-            st.error("O modelo não conseguiu responder. Confirma que o Ollama está aberto e que o modelo "
-                     f"foi descarregado (ollama pull {MODEL}). Detalhe: {str(e)[:150]}")
-            break
-        results.append((comment, sentiment))
-        progress.progress(i / len(comments), text=f"A classificar... {i}/{len(comments)}")
-    progress.empty()
+    st.markdown("**Sentimento em cada tema**")
+    topics_chart(topics_df, names)
 
-    # 3) Show the results
-    if results:
-        st.markdown(summary(results), unsafe_allow_html=True)
-        if mode == MODE_TEXT:
-            st.markdown(highlighted_text(results), unsafe_allow_html=True)
-            st.caption("Frase a frase:")
-        boxes = ""
-        for i, (comment, sentiment) in enumerate(results):
-            boxes += colored_box(comment, sentiment, likes[i] if likes else None)
-        st.markdown(boxes, unsafe_allow_html=True)
-        st.caption(f"Modelo: {MODEL_NAME} · prompt: few-shot")
+    st.markdown("**Mapa dos comentários**")
+    color_by = st.radio("Colorir por:", ["Tema", "Sentimento"], horizontal=True)
+    map_chart(topics_df, names, color_by)
+    st.caption("Cada ponto é um comentário. Comentários próximos falam de coisas parecidas. "
+               "Passa o rato por cima de um ponto para ver o comentário.")
+
+    st.markdown("**Comentários de cada tema**")
+    for name in names:
+        group = topics_df[topics_df["topic"] == name]
+        with st.expander(f"{name} ({len(group)} comentários)"):
+            st.markdown("".join(colored_box(r.text, r.sentiment, r.likes) for r in group.itertuples()),
+                        unsafe_allow_html=True)
