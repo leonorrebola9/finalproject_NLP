@@ -3,16 +3,17 @@ compare_results.py
 
 Reads every results CSV (one folder per model in results/) and builds
 the tables and figures for the report:
-1) summary table: accuracy, F1 macro, accuracy per sentiment and number of
-   out-of-format answers, for every model x prompt x sample;
+1) summary table: accuracy (with its 95% confidence interval), F1 macro,
+   accuracy per sentiment and number of out-of-format answers,
+   for every model x prompt x sample;
 2) chart comparing the prompts on the validation sample;
 3) confusion matrices of the final evaluation (test sample);
+4) how many test comments ALL models got wrong.
 
 Nothing is sent to the LLMs: it only reads the saved predictions.
 '''
 
-import itertools
-from math import comb
+from math import sqrt
 
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -68,12 +69,16 @@ for folder, model_name in MODELS.items():
 
         df = pd.read_csv(os.path.join(RESULTS_DIR, folder, file))
         correct = df["prediction"] == df["sentiment"]
+        # 95% confidence interval of the accuracy (normal approximation)
+        margin = 1.96 * sqrt(correct.mean() * (1 - correct.mean()) / len(df))
         row = {
             "model": model_name,
             "prompt": prompt,
             "sample": sample,
             "n": len(df),
             "accuracy": round(correct.mean() * 100, 1),
+            "ci95_low": round((correct.mean() - margin) * 100, 1),
+            "ci95_high": round((correct.mean() + margin) * 100, 1),
             "f1_macro": round(f1_macro(df), 2),
         }
         for s in SENTIMENTS:  # accuracy per sentiment
@@ -145,12 +150,12 @@ for folder, model_name in MODELS.items():
         plt.close()
         print(f"Saved figures/confusion_{folder}_test.png")
 
-# Comments that ALL models got wrong in the test sample
+# 4) Comments that ALL models got wrong in the test sample (whatever prompt was used in the test)
 test = {}
-for folder in sorted(os.listdir(RESULTS_DIR)):
-    path = os.path.join(RESULTS_DIR, folder, "few_shot_test.csv")
-    if os.path.exists(path):
-        test[folder] = pd.read_csv(path).sort_values("id").reset_index(drop=True)
+for folder in MODELS:
+    for file in os.listdir(os.path.join(RESULTS_DIR, folder)):
+        if file.endswith("_test.csv"):
+            test[folder] = pd.read_csv(os.path.join(RESULTS_DIR, folder, file)).sort_values("id").reset_index(drop=True)
 
 if len(test) > 1:
     first = next(iter(test.values()))
