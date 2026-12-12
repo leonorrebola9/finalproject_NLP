@@ -11,7 +11,9 @@ Each comment is shown with the color of its sentiment:
     red = negative, green = positive, yellow = ambiguous, gray = neutral
 The prompt stays in English (it is the one evaluated on GoEmotions).
 
-Uses the best model (Mistral 7B) and the best prompt (few-shot) from the evaluation.
+Uses the best model (Mistral 7B) and the best prompt (chain-of-thought) from the evaluation.
+The prompt text comes from src/llm_scripts/prompts.py, so the app uses exactly the
+prompt that was evaluated. The model's reasoning is shown under each comment.
 
 Run with:  python -m streamlit run app.py
 '''
@@ -34,9 +36,14 @@ from youtube_api import get_video_id, get_comments
 sys.path.append(os.path.join(HERE, "src", "topics"))
 from topics import find_topics, name_topic
 
-# Best model in the evaluation
+# The evaluated prompts (src/llm_scripts/prompts.py)
+sys.path.append(os.path.join(HERE, "src", "llm_scripts"))
+from prompts import PROMPTS, parse_reasoning
+
+# Best model and best prompt in the evaluation
 MODEL_NAME = "Mistral 7B (Mistral AI)"
 MODEL = "mistral:7b"
+STRATEGY = "chain_of_thought"
 
 # Sources of comments
 YOUTUBE = "🎬 Vídeo do YouTube"
@@ -76,45 +83,10 @@ EMOTION_TO_SENTIMENT = {
     **dict.fromkeys(["confusion", "curiosity", "realization", "surprise"], "ambiguous"),
 }
 
-# Best prompt from the evaluation: few-shot (definitions + 2 examples per sentiment)
-PROMPT = (
-    "Classify the sentiment of this Reddit comment into one of four labels:\n"
-    "- positive: admiration, amusement, approval, caring, desire, excitement, "
-    "gratitude, joy, love, optimism, pride or relief\n"
-    "- negative: anger, annoyance, disappointment, disapproval, disgust, "
-    "embarrassment, fear, grief, nervousness, remorse or sadness\n"
-    "- ambiguous: confusion, curiosity, realization or surprise "
-    "(e.g. questions, wondering, discovering something, being surprised)\n"
-    "- neutral: no clear emotion\n\n"
-    "Examples:\n"
-    "Comment: I stand fully corrected, thank you!\n"
-    "Sentiment: positive\n\n"
-    "Comment: I went to the exhibit in Chicago some years ago. It's absolutely stunning\n"
-    "Sentiment: positive\n\n"
-    "Comment: What a dumbass question to start with...\n"
-    "Sentiment: negative\n\n"
-    "Comment: I stopped worrying about showing vulnerability years ago but there's still nobody there.\n"
-    "Sentiment: negative\n\n"
-    "Comment: Am I the only one who can't get the sound to work?\n"
-    "Sentiment: ambiguous\n\n"
-    "Comment: I was flabbergasted when I saw it.\n"
-    "Sentiment: ambiguous\n\n"
-    "Comment: Also drill man exists for an alternate for Balrog.\n"
-    "Sentiment: neutral\n\n"
-    "Comment: That's typical Wigs. Hot one game, cold the next three.\n"
-    "Sentiment: neutral\n\n"
-    "Answer with one word only: positive, negative, ambiguous or neutral.\n\n"
-    "Comment: {comment}\n"
-    "Sentiment:"
-)
-
-
 # ---------- Classification ----------
 
-def clean(answer):
-    """Keep only the first word of the answer: 'Negative.' -> 'negative'."""
-    words = answer.strip().lower().split()
-    label = words[0].strip(".*,:!") if words else ""
+def clean(label):
+    """If the model answers with an emotion name (e.g. 'amusement'), convert it to its sentiment."""
     label = EMOTION_TO_SENTIMENT.get(label, label)  # "amusement" -> "positive"
     return label if label in COLORS else "unknown"
 
@@ -126,12 +98,14 @@ def split_sentences(text):
 
 
 def classify(comment):
+    """Returns (sentiment, reasoning) for one comment."""
     response = ollama.chat(
         model=MODEL,
-        messages=[{"role": "user", "content": PROMPT.format(comment=comment)}],
-        options={"temperature": 0},  # same answer every time
+        messages=[{"role": "user", "content": PROMPTS[STRATEGY].format(comment=comment)}],
+        options={"temperature": 0, "num_predict": 300},  # same answer every time; room for the reasoning
     )
-    return clean(response["message"]["content"])
+    label, reasoning = parse_reasoning(response["message"]["content"])
+    return clean(label), reasoning
 
 
 def classify_all(comments, source, likes=None):
@@ -143,12 +117,12 @@ def classify_all(comments, source, likes=None):
     progress = st.progress(0, text="A classificar...")
     for i, comment in enumerate(comments):
         try:
-            sentiment = classify(comment)
+            sentiment, reasoning = classify(comment)
         except Exception as e:
             st.error("O modelo não conseguiu responder. Confirma que o Ollama está aberto e que o modelo "
                      f"foi descarregado (ollama pull {MODEL}). Detalhe: {str(e)[:150]}")
             break
-        results.append({"text": comment, "sentiment": sentiment,
+        results.append({"text": comment, "sentiment": sentiment, "reasoning": reasoning,
                          "likes": likes[i] if likes else None})
         progress.progress((i + 1) / len(comments), text=f"A classificar... {i + 1}/{len(comments)}")
     progress.empty()
@@ -159,13 +133,17 @@ def classify_all(comments, source, likes=None):
 
 # ---------- HTML pieces ----------
 
-def colored_box(comment, sentiment, likes=None):
+def colored_box(comment, sentiment, likes=None, reasoning=None):
     background, accent, label = COLORS[sentiment]
     extra = f'<span class="likes">👍 {int(likes)}</span>' if likes is not None and not pd.isna(likes) else ""
+    why = ""
+    if isinstance(reasoning, str) and reasoning.strip():  # the model's reasoning, hidden until clicked
+        why = (f'<details class="why"><summary>Porquê?</summary>'
+               f'{html.escape(reasoning.removeprefix("Reasoning:").strip())}</details>')
     return (
         f'<div class="card" style="background:{background}; border-left:5px solid {accent};">'
         f'<span class="tag" style="background:{accent};">{label}</span>{extra}'
-        f'<div class="comment">{html.escape(comment)}</div></div>'
+        f'<div class="comment">{html.escape(comment)}</div>{why}</div>'
     )
 
 
@@ -303,6 +281,8 @@ h1 {color: #5B2A86 !important; margin-bottom: 0 !important;}
 .paragraph {background: white; border-radius: 12px; padding: 18px 20px; line-height: 2.1;
             font-size: 1.05rem; color: #2D1B3D; box-shadow: 0 1px 3px rgba(91, 42, 134, 0.10); margin-bottom: 6px;}
 .hl {padding: 3px 4px; border-radius: 4px;}
+.why {margin-top: 6px; font-size: 0.85rem; color: #4A3A5C;}
+.why summary {cursor: pointer; color: #6B5A7A; font-size: 0.8rem;}
 .likes {float: right; font-size: 0.82rem; color: #4A3A5C;}
 .comment {margin-top: 8px; color: #2D1B3D; font-size: 0.98rem;}
 .stats {display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 6px 0 14px 0;}
@@ -354,7 +334,8 @@ with st.sidebar:
 
     st.divider()
     st.markdown(f"**Modelo:** {MODEL_NAME}")
-    st.caption("Executado localmente com o Ollama, com o prompt few-shot. "
+    st.caption("Executado localmente com o Ollama, com o prompt chain-of-thought "
+               "(o modelo explica o raciocínio antes de responder: carrega em \"Porquê?\"). "
                "Foi o melhor modelo na avaliação com o GoEmotions (comentários em inglês), "
                "por isso funciona melhor com textos em inglês.")
 
@@ -446,7 +427,7 @@ if view == COMMENTS:
     if shown.empty:
         st.info("Nenhum comentário com os sentimentos escolhidos.")
     else:
-        st.markdown("".join(colored_box(r.text, r.sentiment, r.likes) for r in shown.itertuples()),
+        st.markdown("".join(colored_box(r.text, r.sentiment, r.likes, r.reasoning) for r in shown.itertuples()),
                     unsafe_allow_html=True)
 
 if view == CHARTS:
@@ -504,7 +485,7 @@ if view == TOPICS:
     for name in names:
         group = topics_df[topics_df["topic"] == name]
         with st.expander(f"{name} ({len(group)} comentários)"):
-            st.markdown("".join(colored_box(r.text, r.sentiment, r.likes) for r in group.itertuples()),
+            st.markdown("".join(colored_box(r.text, r.sentiment, r.likes, r.reasoning) for r in group.itertuples()),
                         unsafe_allow_html=True)
 
     # 4) Map of the comments (optional)
