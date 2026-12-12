@@ -1,8 +1,10 @@
 '''
 compare_results.py
 
-Reads every results CSV (one folder per model in results/) and builds
-the tables and figures for the report:
+Reads every results CSV and builds the tables and figures for the report.
+The results are organized as results/<model>/<sample>/<prompt>.csv,
+e.g. results/mistral/test/chain_of_thought.csv.
+
 1) summary table: accuracy (with its 95% confidence interval), F1 macro,
    accuracy per sentiment and number of out-of-format answers,
    for every model x prompt x sample;
@@ -60,31 +62,33 @@ def f1_macro(df):
 # 1) Read every CSV and compute the metrics
 rows = []
 for folder, model_name in MODELS.items():
-    for file in sorted(os.listdir(os.path.join(RESULTS_DIR, folder))):
-        if not file.endswith(".csv"):
+    for sample in ["validation", "test"]:
+        sample_dir = os.path.join(RESULTS_DIR, folder, sample)
+        if not os.path.isdir(sample_dir):
             continue
-        # file names like "few_shot_test.csv" (or "ollama_few_shot_test.csv")
-        name = file.removesuffix(".csv").removeprefix(f"{folder}_").removeprefix("ollama_")
-        prompt, sample = name.rsplit("_", 1)
+        for file in sorted(os.listdir(sample_dir)):
+            if not file.endswith(".csv"):
+                continue
+            prompt = file.removesuffix(".csv")  # e.g. "chain_of_thought"
 
-        df = pd.read_csv(os.path.join(RESULTS_DIR, folder, file))
-        correct = df["prediction"] == df["sentiment"]
-        # 95% confidence interval of the accuracy (normal approximation)
-        margin = 1.96 * sqrt(correct.mean() * (1 - correct.mean()) / len(df))
-        row = {
-            "model": model_name,
-            "prompt": prompt,
-            "sample": sample,
-            "n": len(df),
-            "accuracy": round(correct.mean() * 100, 1),
-            "ci95_low": round((correct.mean() - margin) * 100, 1),
-            "ci95_high": round((correct.mean() + margin) * 100, 1),
-            "f1_macro": round(f1_macro(df), 2),
-        }
-        for s in SENTIMENTS:  # accuracy per sentiment
-            row[s] = round(correct[df["sentiment"] == s].mean() * 100)
-        row["out_of_format"] = (~df["prediction"].isin(SENTIMENTS)).sum()
-        rows.append(row)
+            df = pd.read_csv(os.path.join(sample_dir, file))
+            correct = df["prediction"] == df["sentiment"]
+            # 95% confidence interval of the accuracy (normal approximation)
+            margin = 1.96 * sqrt(correct.mean() * (1 - correct.mean()) / len(df))
+            row = {
+                "model": model_name,
+                "prompt": prompt,
+                "sample": sample,
+                "n": len(df),
+                "accuracy": round(correct.mean() * 100, 1),
+                "ci95_low": round((correct.mean() - margin) * 100, 1),
+                "ci95_high": round((correct.mean() + margin) * 100, 1),
+                "f1_macro": round(f1_macro(df), 2),
+            }
+            for s in SENTIMENTS:  # accuracy per sentiment
+                row[s] = round(correct[df["sentiment"] == s].mean() * 100)
+            row["out_of_format"] = (~df["prediction"].isin(SENTIMENTS)).sum()
+            rows.append(row)
 
 summary = pd.DataFrame(rows)
 summary["prompt"] = pd.Categorical(summary["prompt"], PROMPTS, ordered=True)
@@ -118,11 +122,17 @@ if not validation.empty:
     print("Saved figures/prompt_comparison.png")
 
 # 3) Confusion matrices of the final evaluation (test sample)
+def test_files(folder):
+    """The CSV files of the test sample of one model."""
+    test_dir = os.path.join(RESULTS_DIR, folder, "test")
+    if not os.path.isdir(test_dir):
+        return []
+    return [os.path.join(test_dir, f) for f in sorted(os.listdir(test_dir)) if f.endswith(".csv")]
+
+
 for folder, model_name in MODELS.items():
-    for file in os.listdir(os.path.join(RESULTS_DIR, folder)):
-        if not file.endswith("_test.csv"):
-            continue
-        df = pd.read_csv(os.path.join(RESULTS_DIR, folder, file))
+    for path in test_files(folder):
+        df = pd.read_csv(path)
         # answers outside the 4 labels are grouped as "other"
         df["prediction"] = df["prediction"].where(df["prediction"].isin(SENTIMENTS), "other")
         columns = SENTIMENTS + (["other"] if (df["prediction"] == "other").any() else [])
@@ -153,9 +163,8 @@ for folder, model_name in MODELS.items():
 # 4) Comments that ALL models got wrong in the test sample (whatever prompt was used in the test)
 test = {}
 for folder in MODELS:
-    for file in os.listdir(os.path.join(RESULTS_DIR, folder)):
-        if file.endswith("_test.csv"):
-            test[folder] = pd.read_csv(os.path.join(RESULTS_DIR, folder, file)).sort_values("id").reset_index(drop=True)
+    for path in test_files(folder):
+        test[folder] = pd.read_csv(path).sort_values("id").reset_index(drop=True)
 
 if len(test) > 1:
     first = next(iter(test.values()))
