@@ -1,13 +1,16 @@
 '''
 app.py
 
-Sentiment marker for Reddit comments (interface in Portuguese).
-Write or paste one or more comments (one per line), choose the LLM and each
-comment is shown with the color of its sentiment:
+Sentiment marker for social media comments (interface in Portuguese).
+Three modes:
+    - one comment per line, written by the user
+    - running text, split into sentences
+    - comments of a YouTube video, collected with the YouTube Data API v3
+Each comment is shown with the color of its sentiment:
     red = negative, green = positive, yellow = ambiguous, gray = neutral
 The prompt stays in English (it is the one evaluated on GoEmotions).
 
-Uses the best prompt from the evaluation (few-shot).
+Uses the best model (Mistral 7B) and the best prompt (few-shot) from the evaluation.
 
 Run with:  python -m streamlit run app.py
 '''
@@ -15,14 +18,23 @@ Run with:  python -m streamlit run app.py
 import html
 import os
 import re
+import sys
 import ollama
-import pandas as pd
 import streamlit as st
 
+# Functions to get comments from YouTube (src/youtube/youtube_api.py)
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.append(os.path.join(HERE, "src", "youtube"))
+from youtube_api import get_video_id, get_comments
+
 # Best model in the evaluation
-MODELS = {
-    "Mistral 7B (Mistral AI)": "mistral:7b",
-}
+MODEL_NAME = "Mistral 7B (Mistral AI)"
+MODEL = "mistral:7b"
+
+# Modes of the app
+MODE_LINES = "Um comentário por linha"
+MODE_TEXT = "Texto corrido (dividir em frases)"
+MODE_YOUTUBE = "Vídeo do YouTube"
 
 # Background color, accent color and label of each sentiment
 COLORS = {
@@ -32,14 +44,6 @@ COLORS = {
     "neutral":   ("#F1F0F6", "#8E8AA8", "Neutro"),
     "unknown":   ("#FFFFFF", "#C9C6DA", "Desconhecido"),
 }
-
-# Test sample (with the true sentiment), to compare the model's answer with the real one
-HERE = os.path.dirname(os.path.abspath(__file__))
-# works whether app.py is in src/ or in the project root
-CANDIDATES = [os.path.join(HERE, "..", "data", "sample_test.csv"), os.path.join(HERE, "data", "sample_test.csv")]
-TEST_PATH = next((p for p in CANDIDATES if os.path.exists(p)), None)
-TEST = pd.read_csv(TEST_PATH) if TEST_PATH else pd.DataFrame(columns=["text", "sentiment"])
-TRUE_SENTIMENT = dict(zip(TEST["text"].astype(str).str.strip(), TEST["sentiment"]))
 
 EXAMPLES = """This is the best thing I've seen all week, thank you!
 What a waste of time, the devs clearly don't care about us.
@@ -108,29 +112,21 @@ def split_sentences(text):
     return [p.strip() for p in parts if p.strip()]
 
 
-def classify(comment, model):
+def classify(comment):
     response = ollama.chat(
-        model=model,
+        model=MODEL,
         messages=[{"role": "user", "content": PROMPT.format(comment=comment)}],
         options={"temperature": 0},  # same answer every time
     )
     return clean(response["message"]["content"])
 
 
-# Darker version of each color, so the text is easy to read
-TEXT_COLORS = {"negative": "#C62842", "positive": "#23824F", "ambiguous": "#9A6F00",
-               "neutral": "#6F5F96", "unknown": "#5F6368"}
-
-
-def colored_box(comment, sentiment):
+def colored_box(comment, sentiment, likes=None):
     background, accent, label = COLORS[sentiment]
-    true = TRUE_SENTIMENT.get(comment)  # only for comments from the test sample
-    check = ""
-    if true:
-        check = f'<span class="truth">Verdadeiro (GoEmotions): <b>{COLORS[true][2]}</b></span>'
+    extra = f'<span class="likes">👍 {likes}</span>' if likes is not None else ""
     return (
         f'<div class="card" style="background:{background}; border-left:5px solid {accent};">'
-        f'<span class="tag" style="background:{accent};">{label}</span>{check}'
+        f'<span class="tag" style="background:{accent};">{label}</span>{extra}'
         f'<div class="comment">{html.escape(comment)}</div></div>'
     )
 
@@ -172,7 +168,7 @@ h1 {color: #5B2A86 !important;}
 .paragraph {background: white; border-radius: 12px; padding: 18px 20px; line-height: 2.1;
             font-size: 1.05rem; color: #2D1B3D; box-shadow: 0 1px 3px rgba(91, 42, 134, 0.10); margin-bottom: 6px;}
 .hl {padding: 3px 4px; border-radius: 4px;}
-.truth {float: right; font-size: 0.82rem; color: #4A3A5C;}
+.likes {float: right; font-size: 0.82rem; color: #4A3A5C;}
 .comment {margin-top: 8px; color: #2D1B3D; font-size: 0.98rem;}
 .stats {display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 8px;}
 .stat {background: white; border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px;
@@ -191,22 +187,15 @@ st.set_page_config(page_title="Marcador de Sentimentos", page_icon="🔖", layou
 
 
 def load_examples():
-    st.session_state.text = EXAMPLE_TEXT if st.session_state.get("mode", "").startswith("Texto") else EXAMPLES
+    st.session_state.text = EXAMPLE_TEXT if st.session_state.get("mode") == MODE_TEXT else EXAMPLES
 
 
 def clear():
     st.session_state.text = ""
 
 
-def add_test_comment():
-    """Put the chosen test comment in the text box."""
-    chosen = st.session_state.test_choice
-    if chosen:
-        st.session_state.text = chosen
-
-
 st.markdown(CSS, unsafe_allow_html=True)
-st.title("Marcador de Sentimentos para Comentários do Reddit")
+st.title("Marcador de Sentimentos para Comentários de Redes Sociais")
 legend = "".join(f'<span><i style="background:{COLORS[s][1]};"></i>{COLORS[s][2]}</span>'
                  for s in ["negative", "positive", "ambiguous", "neutral"])
 st.markdown(
@@ -220,72 +209,87 @@ st.divider()
 left, right = st.columns([2, 3], gap="large")
 
 with left:
-    model_name = "Mistral 7B (Mistral AI)"
-    st.markdown("**Modelo:** Mistral 7B (Mistral AI), executado localmente com o Ollama")
-    mode = st.radio(
-        "Modo",
-        ["Um comentário por linha", "Texto corrido (dividir em frases)"],
-        key="mode",
-        horizontal=True,
-    )
-    if not TRUE_SENTIMENT:
-        st.info("Não encontrei o ficheiro data/sample_test.csv, por isso a escolha de comentários "
-                "do conjunto de teste está desligada.")
-    else:
-        st.selectbox(
-            "Ou escolhe um comentário do conjunto de teste:",
-            [""] + list(TRUE_SENTIMENT),
-            key="test_choice",
-            on_change=add_test_comment,
-            format_func=lambda t: "— escolher —" if t == "" else (t if len(t) <= 90 else t[:87] + "..."),
+    st.markdown(f"**Modelo:** {MODEL_NAME}, executado localmente com o Ollama")
+    mode = st.radio("Modo", [MODE_LINES, MODE_TEXT, MODE_YOUTUBE], key="mode", horizontal=True)
+
+    if mode == MODE_YOUTUBE:
+        link = st.text_input(
+            "Cola aqui o link de um vídeo do YouTube:",
+            placeholder="Ex.: https://www.youtube.com/watch?v=wE0eOWTJi3E",
         )
-    text = st.text_area(
-        "Escreve aqui os teus comentários (um por linha):" if mode.startswith("Um")
-        else "Escreve ou cola aqui um texto (será dividido em frases):",
-        key="text",
-        height=260,
-        placeholder="Ex.: This update is amazing, great job!\nEx.: Why does this keep crashing?",
-    )
-    b1, b2, b3 = st.columns(3)
-    b1.button("Exemplos", on_click=load_examples, use_container_width=True)
-    b2.button("Limpar", on_click=clear, use_container_width=True)
-    classify_clicked = b3.button("Classificar", type="primary", use_container_width=True)
-    st.caption("A avaliação foi feita com comentários em inglês (GoEmotions).")
+        n_comments = st.slider("Número de comentários a analisar:", 10, 100, 30, step=10)
+        st.caption("São recolhidos os comentários mais relevantes do vídeo. "
+                   "Quantos mais comentários, mais demora a classificação.")
+        classify_clicked = st.button("Classificar", type="primary", use_container_width=True)
+    else:
+        text = st.text_area(
+            "Escreve aqui os teus comentários (um por linha):" if mode == MODE_LINES
+            else "Escreve ou cola aqui um texto (será dividido em frases):",
+            key="text",
+            height=260,
+            placeholder="Ex.: This update is amazing, great job!\nEx.: Why does this keep crashing?",
+        )
+        b1, b2, b3 = st.columns(3)
+        b1.button("Exemplos", on_click=load_examples, use_container_width=True)
+        b2.button("Limpar", on_click=clear, use_container_width=True)
+        classify_clicked = b3.button("Classificar", type="primary", use_container_width=True)
+
+    st.caption("A avaliação do modelo foi feita com comentários em inglês (GoEmotions).")
 
 with right:
     st.markdown('<div class="panel-title">Resultado</div>', unsafe_allow_html=True)
     if not classify_clicked:
         st.markdown('<div class="empty">Os comentários classificados aparecem aqui.</div>',
                     unsafe_allow_html=True)
-    else:
-        if mode.startswith("Um"):
-            comments = [line.strip() for line in text.splitlines() if line.strip()]
-        else:
-            comments = split_sentences(text)
-        if not comments:
-            st.warning("Escreve pelo menos um comentário.")
-        else:
-            results = []
-            progress = st.progress(0, text="A classificar...")
-            for i, comment in enumerate(comments, start=1):
-                try:
-                    sentiment = classify(comment, MODELS[model_name])
-                except Exception as e:
-                    st.error("O modelo não conseguiu responder. Confirma que o Ollama está aberto e que o modelo "
-                             f"foi descarregado (ollama pull {MODELS[model_name]}). Detalhe: {str(e)[:150]}")
-                    break
-                results.append((comment, sentiment))
-                progress.progress(i / len(comments), text=f"A classificar... {i}/{len(comments)}")
-            progress.empty()
+        st.stop()
 
-            if results:
-                st.markdown(summary(results), unsafe_allow_html=True)
-                checked = [(c, r) for c, r in results if c in TRUE_SENTIMENT]
-                if checked:
-                    hits = sum(1 for c, r in checked if TRUE_SENTIMENT[c] == r)
-                    st.caption(f"Comentários do conjunto de teste: {hits}/{len(checked)} certos")
-                if not mode.startswith("Um"):
-                    st.markdown(highlighted_text(results), unsafe_allow_html=True)
-                    st.caption("Frase a frase:")
-                st.markdown("".join(colored_box(c, s) for c, s in results), unsafe_allow_html=True)
-                st.caption(f"Modelo: {model_name} · prompt: few-shot")
+    # 1) Get the comments to classify
+    likes = None
+    if mode == MODE_YOUTUBE:
+        video_id = get_video_id(link)
+        if not video_id:
+            st.warning("Não reconheci o link. Usa um link do tipo https://www.youtube.com/watch?v=...")
+            st.stop()
+        try:
+            with st.spinner("A recolher comentários do YouTube..."):
+                youtube_comments = get_comments(video_id, max_comments=n_comments)
+        except Exception as e:
+            st.error("Não foi possível obter os comentários. Confirma a chave YOUTUBE_API_KEY no ficheiro .env "
+                     f"e se o vídeo tem os comentários ativos. Detalhe: {str(e)[:150]}")
+            st.stop()
+        comments = [c["text"] for c in youtube_comments]
+        likes = [c["likes"] for c in youtube_comments]
+    elif mode == MODE_LINES:
+        comments = [line.strip() for line in text.splitlines() if line.strip()]
+    else:
+        comments = split_sentences(text)
+
+    if not comments:
+        st.warning("Não há comentários para classificar.")
+        st.stop()
+
+    # 2) Classify each comment
+    results = []
+    progress = st.progress(0, text="A classificar...")
+    for i, comment in enumerate(comments, start=1):
+        try:
+            sentiment = classify(comment)
+        except Exception as e:
+            st.error("O modelo não conseguiu responder. Confirma que o Ollama está aberto e que o modelo "
+                     f"foi descarregado (ollama pull {MODEL}). Detalhe: {str(e)[:150]}")
+            break
+        results.append((comment, sentiment))
+        progress.progress(i / len(comments), text=f"A classificar... {i}/{len(comments)}")
+    progress.empty()
+
+    # 3) Show the results
+    if results:
+        st.markdown(summary(results), unsafe_allow_html=True)
+        if mode == MODE_TEXT:
+            st.markdown(highlighted_text(results), unsafe_allow_html=True)
+            st.caption("Frase a frase:")
+        boxes = ""
+        for i, (comment, sentiment) in enumerate(results):
+            boxes += colored_box(comment, sentiment, likes[i] if likes else None)
+        st.markdown(boxes, unsafe_allow_html=True)
+        st.caption(f"Modelo: {MODEL_NAME} · prompt: few-shot")
