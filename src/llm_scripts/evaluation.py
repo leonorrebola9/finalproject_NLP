@@ -10,7 +10,7 @@ The prompts are in prompts.py (the same for every model).
 import os
 import ollama
 import pandas as pd
-from llm_scripts.prompts import PROMPTS, parse_answer, parse_reasoning
+from prompts import PROMPTS, parse_answer, parse_reasoning
 
 # Project root = two levels above src/llm_scripts/
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
@@ -54,7 +54,7 @@ def show_results(df, title):
 def run(model, folder, strategy, sample):
     """
     Runs one prompt (strategy) with one model on one sample ("validation" or "test").
-    Saves the answers to results/<folder>/<strategy>_<sample>.csv
+    Saves the answers to results/<folder>/<sample>/<strategy>.csv
     """
     df = pd.read_csv(os.path.join(DATA_DIR, f"sample_{sample}.csv"))
     title = f"Model: {model} | Prompt: {strategy} | Sample: {sample.upper()}"
@@ -71,7 +71,8 @@ def run(model, folder, strategy, sample):
     df["prediction"] = predictions
     if strategy == "chain_of_thought":
         df["reasoning"] = reasonings
-    os.makedirs(os.path.join(RESULTS_DIR, folder), exist_ok=True)
-    df.to_csv(os.path.join(RESULTS_DIR, folder, f"{strategy}_{sample}.csv"), index=False)
+    sample_dir = os.path.join(RESULTS_DIR, folder, sample)  # e.g. results/mistral/test/
+    os.makedirs(sample_dir, exist_ok=True)
+    df.to_csv(os.path.join(sample_dir, f"{strategy}.csv"), index=False)
 
     show_results(df, title)
