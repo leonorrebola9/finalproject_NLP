@@ -105,7 +105,7 @@ python src/make_sample.py
 python src/llm_scripts/llama.py          # 4 prompts na validação
 python src/llm_scripts/mistral.py
 python src/llm_scripts/gemma.py
-python src/llm_scripts/llama.py test     # melhor prompt no teste (uma única vez)
+python src/llm_scripts/llama.py test     # melhor prompt no teste
 python src/llm_scripts/mistral.py test
 python src/llm_scripts/gemma.py test
 python src/baseline.py
