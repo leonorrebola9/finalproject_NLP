@@ -60,4 +60,4 @@ def name_topic(texts, other_texts, max_examples=8):
     name = name.replace("_", " ")                     # "Politica_Humorosa" -> "Politica Humorosa"
     name = re.sub(r"\bgroup( [a-z])?\b", "", name, flags=re.IGNORECASE)
     name = name.strip(' ."*\'“”')
-    return " ".join(name.split()[:5]) or "Sem nome"
+    return " ".join(name.split()[:5]).strip(" ,;:-") or "Sem nome"
