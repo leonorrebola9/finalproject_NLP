@@ -20,7 +20,7 @@ DATA_DIR = os.path.join(ROOT, "data")
 RESULTS_DIR = os.path.join(ROOT, "results", "gemma")
 
 sys.path.append(os.path.join(ROOT, "src"))
-from prompts import PROMPTS, parse_answer, parse_reasoning
+from llm_scripts.prompts import PROMPTS, parse_answer, parse_reasoning
 
 MODEL = "gemma3:4b"  # Gemma 3 4B (Google), runs locally with Ollama
 

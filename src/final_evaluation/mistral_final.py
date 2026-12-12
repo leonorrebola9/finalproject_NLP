@@ -20,7 +20,7 @@ DATA_DIR = os.path.join(ROOT, "data")
 RESULTS_DIR = os.path.join(ROOT, "results", "mistral")
 
 sys.path.append(os.path.join(ROOT, "src"))
-from prompts import PROMPTS, parse_answer, parse_reasoning
+from llm_scripts.prompts import PROMPTS, parse_answer, parse_reasoning
 
 MODEL = "mistral:7b"  # Mistral 7B (Mistral AI), runs locally with Ollama
 

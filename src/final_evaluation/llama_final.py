@@ -20,7 +20,7 @@ DATA_DIR = os.path.join(ROOT, "data")
 RESULTS_DIR = os.path.join(ROOT, "results", "llama")
 
 sys.path.append(os.path.join(ROOT, "src"))
-from prompts import PROMPTS, parse_answer, parse_reasoning
+from llm_scripts.prompts import PROMPTS, parse_answer, parse_reasoning
 
 MODEL = "llama3.1:8b"  # Llama 3.1 8B (Meta), runs locally with Ollama
 

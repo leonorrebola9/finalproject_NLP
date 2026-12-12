@@ -10,7 +10,7 @@ The prompts are in prompts.py (the same for every model).
 import os
 import ollama
 import pandas as pd
-from prompts import PROMPTS, parse_answer, parse_reasoning
+from llm_scripts.prompts import PROMPTS, parse_answer, parse_reasoning
 
 # Project root = two levels above src/llm_scripts/
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
