@@ -22,6 +22,7 @@ import html
 import os
 import re
 import sys
+import time
 import altair as alt
 import ollama
 import pandas as pd
@@ -43,12 +44,12 @@ from prompts import PROMPTS, parse_reasoning
 # Best model and best prompt in the evaluation
 MODEL_NAME = "Mistral 7B (Mistral AI)"
 MODEL = "mistral:7b"
-STRATEGY = "chain_of_thought"
+STRATEGY = "chain_of_thought"  # best prompt in the evaluation
 
 # Sources of comments
-YOUTUBE = "🎬 Vídeo do YouTube"
-LINES = "✍️ Escrever comentários"
-TEXT = "📄 Texto corrido"
+YOUTUBE = "Vídeo do YouTube"
+LINES = "Escrever comentários"
+TEXT = "Texto corrido"
 
 # Background color, accent color and label of each sentiment
 COLORS = {
@@ -113,6 +114,7 @@ def classify_all(comments, source, likes=None):
     if not comments:
         st.warning("Não há comentários para classificar.")
         return
+    start = time.time()
     results = []
     progress = st.progress(0, text="A classificar...")
     for i, comment in enumerate(comments):
@@ -124,11 +126,15 @@ def classify_all(comments, source, likes=None):
             break
         results.append({"text": comment, "sentiment": sentiment, "reasoning": reasoning,
                          "likes": likes[i] if likes else None})
-        progress.progress((i + 1) / len(comments), text=f"A classificar... {i + 1}/{len(comments)}")
+        seconds = (time.time() - start) / (i + 1)  # average time per comment so far
+        left = round(seconds * (len(comments) - i - 1))
+        progress.progress((i + 1) / len(comments),
+                          text=f"A classificar... {i + 1}/{len(comments)} (faltam cerca de {left} s)")
     progress.empty()
     if results:
         st.session_state.results = pd.DataFrame(results)
         st.session_state.source = source
+        st.session_state.seconds = time.time() - start
 
 
 # ---------- HTML pieces ----------
@@ -268,7 +274,7 @@ def section(title):
 CSS = """
 <style>
 .block-container {padding-top: 2rem; max-width: 1100px;}
-h1 {color: #0F0F0F !important; margin-bottom: 0 !important;}
+h1 {color: #CC0000 !important; margin-bottom: 0 !important;}
 .subtitle {color: #3F3F3F; font-size: 1.05rem; margin: 2px 0 8px 0;}
 .legend {display: flex; gap: 18px; flex-wrap: wrap;}
 .legend span {display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; color: #3F3F3F;}
@@ -324,7 +330,7 @@ with st.sidebar:
     source = st.radio("**Origem dos comentários**", [YOUTUBE, LINES, TEXT])
 
     if source == YOUTUBE:
-        n_comments = st.slider("**Número de comentários**", 10, 100, 30, step=10,
+        n_comments = st.slider("**Número de comentários**", 10, 200, 100, step=10,
                                help="São recolhidos os comentários mais relevantes do vídeo. "
                                     "Quantos mais comentários, mais demora a classificação.")
         n_topics = st.slider("**Número de temas**", 2, 6, 3,
@@ -339,7 +345,7 @@ with st.sidebar:
     st.divider()
     st.markdown(f"**Modelo:** {MODEL_NAME}")
     st.caption("Executado localmente com o Ollama, com o prompt chain-of-thought "
-               "(o modelo explica o raciocínio antes de responder: carrega em \"Porquê?\"). "
+               "para melhorar a precisão da classificação. "
                "Foi o melhor modelo na avaliação com o GoEmotions (comentários em inglês), "
                "por isso funciona melhor com textos em inglês.")
 
@@ -408,6 +414,8 @@ if st.session_state.get("source") != source:
 
 df = st.session_state.results
 st.markdown(summary(df), unsafe_allow_html=True)
+seconds = st.session_state.get("seconds", 0)
+st.caption(f"{len(df)} comentários classificados em {seconds:.0f} s ({seconds / len(df):.1f} s por comentário)")
 
 # Choose what to see (a radio keeps the choice when the page reloads, unlike st.tabs)
 COMMENTS, TOPICS, CHARTS = "💬 Comentários", "🧩 Temas", "📊 Gráficos"
