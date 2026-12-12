@@ -1,12 +1,11 @@
-# Marcador de Sentimentos para Comentários do Reddit
+# Marcador de Sentimentos para Comentários de Redes Sociais
 
-Aplicação que usa **modelo de Linguagem em Larga Escala (LLMs)** para classificar o sentimento de comentários do Reddit e marcá-los com o seguinte esquema de cores:
+Aplicação que usa **Modelos de Linguagem de Grande Escala (LLMs)** para classificar o sentimento de comentários de redes sociais e marcá-los com o seguinte esquema de cores:
 
 🔴 **Negativo** · 🟢 **Positivo** · 🟡 **Ambíguo** · ⚪ **Neutro**
 
-Os LLMs recebem apenas um *prompt* e **tudo corre localmente** no computador, através do [Ollama](https://ollama.com). \
-A qualidade foi medida no dataset **GoEmotions** (Google), comparando três modelos e quatro estratégias de *prompting*.
-
+Os LLMs não são treinados: recebem apenas um *prompt*, e **tudo corre localmente** no computador, através do [Ollama](https://ollama.com). \
+A qualidade foi medida no dataset **GoEmotions** (Google), comparando três modelos e quatro estratégias de *prompting*. A aplicação analisa comentários de vídeos do **YouTube** e agrupa-os por temas.
 
 ![Aplicação](figures/app_preview.png)
 
@@ -14,23 +13,30 @@ A qualidade foi medida no dataset **GoEmotions** (Google), comparando três mode
 
 ## Funcionalidades
 
-- **Modelo:** Mistral 7B (Mistral AI), o LLM local com melhores resultados na avaliação, executado com o Ollama.
-- **Dois modos:** um comentário por linha, ou texto corrido dividido automaticamente em frases.
-- **Comentários do conjunto de teste:** permite escolher um comentário do GoEmotions e comparar a resposta do modelo com o sentimento verdadeiro.
-- Aceita qualquer comentário escrito pelo utilizador. 
-- A avaliação foi feita em inglês.
+- **Modelo:** Mistral 7B (Mistral AI), o LLM com melhores resultados na avaliação, com o *prompt* *chain-of-thought*.
+- **Raciocínio visível:** em cada comentário, o botão "Porquê?" mostra a explicação do modelo.
+- **Três modos:**
+  - **Vídeo do YouTube:** a partir do *link* de um vídeo, recolhe os comentários mais relevantes (até 200) através da YouTube Data API;
+  - **Comentários escritos:** um comentário por linha;
+  - **Texto corrido:** dividido automaticamente em frases.
+- **Temas:** os comentários de um vídeo são agrupados por temas (*embeddings* bge-m3 + K-Means), com um nome sugerido pelo Mistral, o sentimento de cada tema e a qualidade do agrupamento (*silhouette*).
+- **Gráficos:** número de comentários e de *likes* por sentimento.
+- A avaliação foi feita com comentários em inglês, pelo que a aplicação funciona melhor nessa língua.
+
+![Comentários classificados](figures/app_preview1.png)
 
 ## Resultados principais
 
-Avaliação final no conjunto de teste (600 comentários, 150 por sentimento), com o *prompt* few-shot:
+Avaliação final no conjunto de teste (600 comentários, 150 por sentimento), com o *prompt* *chain-of-thought*:
 
 | Modelo | Accuracy | F1 macro |
 |---|---|---|
-| **Mistral 7B** | **54,2%** | **0,51** |
-| Gemma 3 4B | 50,8% | 0,47 |
-| Llama 3.1 8B | 49,5% | 0,47 |
+| **Mistral 7B** | **57,8%** | **0,57** |
+| Gemma 3 4B | 55,5% | 0,54 |
+| Llama 3.1 8B | 52,2% | 0,50 |
+| *Naive Bayes (treinado, referência)* | *55,8%* | *0,55* |
 
-Na validação, explicar o significado de cada categoria no *prompt* foi o que mais melhorou os resultados. Exemplos (Few-Shot) e raciocínio passo a passo (Chain-of-Thought) não trouxeram ganhos significativos. Os resultados completos estão em `results/summary.csv` e na pasta `figures/`.
+Na validação, o *chain-of-thought* obteve a melhor *accuracy* nos três modelos e melhorou sobretudo a classe neutra. Os LLMs, sem treino, ficaram próximos de um classificador simples treinado com cerca de 40 mil comentários. Os resultados completos estão em `results/summary.csv` e na pasta `figures/`; o relatório está em `report/`.
 
 ## Estrutura do projeto
 
@@ -39,21 +45,28 @@ Na validação, explicar o significado de cada categoria no *prompt* foi o que m
 ├── app.py                      # aplicação (Streamlit)
 ├── requirements.txt            # bibliotecas necessárias
 ├── data/                       # dados do GoEmotions e amostras (validação e teste)
-├── report/                     # relatório e guião de trabalho
-├── figures/                    # gráficos e matrizes de confusão
-├── results/                    # respostas de cada modelo (CSV)
-│   ├── llama/                  
+├── figures/                    # gráficos, matrizes de confusão e imagens da aplicação
+├── report/                     # relatório (PDF)
+├── results/                    # respostas de cada LLM (CSV)
+│   ├── llama/                  # validation/ e test/
 │   ├── mistral/
 │   ├── gemma/
 │   └── summary.csv             # tabela-resumo de todas as experiências
+├── results_baseline/           # respostas do Naive Bayes
 └── src/
     ├── load_dataset.py         # 1. descarrega o GoEmotions
     ├── explore_dataset.py      # 2. exploração do dataset
     ├── make_sample.py          # 3. cria as amostras equilibradas
-    ├── llama/                  # 4. experiências com o Llama 3.1 8B
-    ├── mistral/                # 4. experiências com o Mistral 7B
-    ├── gemma/                  # 4. experiências com o Gemma 3 4B
-    └── compare_results.py      # 5. tabelas e figuras
+    ├── llm_scripts/            # 4. experiências com os LLMs
+    │   ├── prompts.py          #    os 4 prompts (iguais para todos os modelos)
+    │   ├── evaluation.py       #    código comum (classificar, guardar, mostrar resultados)
+    │   ├── llama.py
+    │   ├── mistral.py
+    │   └── gemma.py
+    ├── baseline.py             # 5. modelo de referência (Naive Bayes)
+    ├── compare_results.py      # 6. tabelas e figuras
+    ├── youtube/youtube_api.py  # recolha de comentários do YouTube (aplicação)
+    └── topics/topics.py        # agrupamento por temas (aplicação)
 ```
 
 ## Instalação
@@ -67,19 +80,21 @@ Requer **Python 3.10+**.
 
 2. Instalar o [Ollama](https://ollama.com) e descarregar os modelos:
    ```bash
-   ollama pull llama3.1:8b
-   ollama pull mistral:7b
-   ollama pull gemma3:4b
+   ollama pull mistral:7b      # aplicação e avaliação
+   ollama pull bge-m3          # temas da aplicação
+   ollama pull llama3.1:8b     # só para a avaliação
+   ollama pull gemma3:4b       # só para a avaliação
    ```
+
+3. Para o modo **Vídeo do YouTube**, criar uma chave da [YouTube Data API v3](https://developers.google.com/youtube/v3) e guardá-la num ficheiro `.env` na raiz do projeto:
+   ```
+   YOUTUBE_API_KEY=a_tua_chave
+   ```
+   O ficheiro `.env` não é partilhado. Os outros modos funcionam sem chave.
 
 ## Utilização
 
 **Aplicação** (a partir da raiz do projeto):
-```bash
-streamlit run app.py
-```
-
-ou
 ```bash
 python -m streamlit run app.py
 ```
@@ -89,17 +104,23 @@ python -m streamlit run app.py
 python src/load_dataset.py
 python src/explore_dataset.py
 python src/make_sample.py
-python src/llama/run_all.py
-python src/mistral/run_all.py
-python src/gemma/run_all.py
+python src/llm_scripts/llama.py          # 4 prompts na validação
+python src/llm_scripts/mistral.py
+python src/llm_scripts/gemma.py
+python src/llm_scripts/llama.py test     # melhor prompt no teste (uma única vez)
+python src/llm_scripts/mistral.py test
+python src/llm_scripts/gemma.py test
+python src/baseline.py
 python src/compare_results.py
 ```
 
-Cada pasta de modelo tem os 4 *prompts* (`zero_shot.py`, `definitions.py`, `few_shot.py`, `chain_of_thought.py`, avaliados na validação) e a avaliação final (`few_shot_test.py`, no conjunto de teste). O `run_all.py` corre-os todos por ordem; também se podem correr um a um. Os resultados de cada modelo ficam em `results/<modelo>/`.
+Os resultados de cada modelo ficam em `results/<modelo>/validation/` e `results/<modelo>/test/`.
 
 ## Dados
 
 [GoEmotions](https://github.com/google-research/google-research/tree/master/goemotions) (Demszky et al., 2020): cerca de 58 mil comentários do Reddit anotados com 27 emoções + neutral. As emoções foram agrupadas em quatro sentimentos com o mapeamento oficial dos autores. Os comentários com emoções de sentimentos diferentes ("mistos") foram excluídos da avaliação.
+
+A aplicação deveria recolher comentários do Reddit, mas a criação de novas aplicações na API do Reddit exige aprovação manual, pelo que se utilizou a API do YouTube.
 
 ## Autora
 
