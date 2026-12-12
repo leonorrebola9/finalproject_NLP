@@ -1,16 +1,16 @@
-model,prompt,sample,n,accuracy,f1_macro,positive,negative,ambiguous,neutral,out_of_format
-Gemma 3 4B,zero_shot,validation,200,46.5,0.45,42,72,16,56,0
-Gemma 3 4B,definitions,validation,200,56.5,0.54,72,90,40,24,1
-Gemma 3 4B,few_shot,validation,200,54.5,0.52,64,92,46,16,0
-Gemma 3 4B,chain_of_thought,validation,200,61.0,0.6,72,90,40,42,1
-Llama 3.1 8B,zero_shot,validation,200,44.5,0.4,46,72,2,58,1
-Llama 3.1 8B,definitions,validation,200,50.0,0.48,60,64,16,60,1
-Llama 3.1 8B,few_shot,validation,200,51.5,0.48,78,72,14,42,1
-Llama 3.1 8B,chain_of_thought,validation,200,52.0,0.5,64,78,36,30,0
-Mistral 7B,zero_shot,validation,200,40.0,0.4,22,48,26,64,10
-Mistral 7B,definitions,validation,200,48.0,0.47,44,66,22,60,0
-Mistral 7B,few_shot,validation,200,57.0,0.56,70,72,54,32,0
-Mistral 7B,chain_of_thought,validation,200,58.5,0.58,66,76,42,50,0
-Gemma 3 4B,few_shot,test,600,50.8,0.47,63,93,37,11,0
-Llama 3.1 8B,few_shot,test,600,49.5,0.47,63,86,24,25,0
-Mistral 7B,few_shot,test,600,54.2,0.51,62,80,58,17,0
+model,prompt,sample,n,accuracy,ci95_low,ci95_high,f1_macro,positive,negative,ambiguous,neutral,out_of_format
+Gemma 3 4B,zero_shot,validation,200,46.5,39.6,53.4,0.45,42,72,16,56,0
+Gemma 3 4B,definitions,validation,200,56.5,49.6,63.4,0.54,72,90,40,24,1
+Gemma 3 4B,few_shot,validation,200,54.5,47.6,61.4,0.52,64,92,46,16,0
+Gemma 3 4B,chain_of_thought,validation,200,61.0,54.2,67.8,0.6,72,90,40,42,1
+Llama 3.1 8B,zero_shot,validation,200,44.5,37.6,51.4,0.4,46,72,2,58,1
+Llama 3.1 8B,definitions,validation,200,50.0,43.1,56.9,0.48,60,64,16,60,1
+Llama 3.1 8B,few_shot,validation,200,51.5,44.6,58.4,0.48,78,72,14,42,1
+Llama 3.1 8B,chain_of_thought,validation,200,52.0,45.1,58.9,0.5,64,78,36,30,0
+Mistral 7B,zero_shot,validation,200,40.0,33.2,46.8,0.4,22,48,26,64,10
+Mistral 7B,definitions,validation,200,48.0,41.1,54.9,0.47,44,66,22,60,0
+Mistral 7B,few_shot,validation,200,57.0,50.1,63.9,0.56,70,72,54,32,0
+Mistral 7B,chain_of_thought,validation,200,58.5,51.7,65.3,0.58,66,76,42,50,0
+Gemma 3 4B,chain_of_thought,test,600,55.5,51.5,59.5,0.54,67,85,32,37,0
+Llama 3.1 8B,chain_of_thought,test,600,52.2,48.2,56.2,0.5,75,74,36,23,0
+Mistral 7B,chain_of_thought,test,600,57.8,53.9,61.8,0.57,75,72,44,40,0
