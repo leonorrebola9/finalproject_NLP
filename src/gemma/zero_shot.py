@@ -1,7 +1,9 @@
 '''
 gemma/zero_shot.py
 
-Zero-shot prompt: only gives the model the list of labels.
+Zero-shot prompt (version 2): only the list of labels, plus one sentence
+saying when to use neutral.
+The prompt text is in src/prompts.py (the same for every model).
 
 Saves the predictions to results/gemma/zero_shot_validation.csv and shows
 the accuracy (overall and per sentiment).
@@ -10,34 +12,30 @@ the accuracy (overall and per sentiment).
 import ollama
 import pandas as pd
 import os
+import sys
 
 # Project root = two levels above src/gemma/
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 DATA_DIR = os.path.join(ROOT, "data")
 RESULTS_DIR = os.path.join(ROOT, "results", "gemma")  # each model has its own folder
 
-MODEL = "gemma3:4b"  # Gemma 3 4B, runs locally with Ollama
+sys.path.append(os.path.join(ROOT, "src"))
+from prompts import PROMPTS, parse_answer
+
+MODEL = "gemma3:4b"  # Gemma 3 4B (Google), runs locally with Ollama
 
 df = pd.read_csv(os.path.join(DATA_DIR, "sample_validation.csv"))
 STRATEGY = "zero_shot"
-
-# Zero-shot: only the list of labels
-PROMPT = (
-    "Classify the sentiment of this Reddit comment as positive, "
-    "negative, ambiguous or neutral. Answer with one word only.\n\n"
-    "Comment: {comment}"
-)
+PROMPT = PROMPTS[STRATEGY]
 
 
 def classify(comment):
     response = ollama.chat(
         model=MODEL,
         messages=[{"role": "user", "content": PROMPT.format(comment=comment)}],
-        options={"temperature": 0},  # same answer every time
+        options={"temperature": 0, "num_predict": 10},  # same answer every time; short answer
     )
-    text = response["message"]["content"].strip().lower()
-    # Small models sometimes add an explanation: keep only the first word
-    return text.split()[0].strip(".*,:!") if text else "invalid"  # "Negative." -> "negative"
+    return parse_answer(response["message"]["content"])  # "Negative." -> "negative"
 
 
 print(f"Model: {MODEL} | Prompt: {STRATEGY}\n")
@@ -63,7 +61,7 @@ print(f"Accuracy: {correct.mean():.1%} ({correct.sum()}/{len(df)})")
 print("\nCorrect answers per sentiment:")
 for sentiment in ["positive", "negative", "ambiguous", "neutral"]:
     part = correct[df["sentiment"] == sentiment]
-    print(f"  {sentiment:<10} {part.sum():>2}/{len(part)}  ({part.mean():.0%})")
+    print(f"  {sentiment:<10} {part.sum():>3}/{len(part)}  ({part.mean():.0%})")
 
 # Confusion table: rows = true sentiment, columns = model's answer
 print("\nTrue sentiment (rows) vs model's answer (columns):")

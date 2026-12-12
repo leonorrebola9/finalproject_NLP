@@ -1,9 +1,11 @@
 '''
 gemma/run_all.py
 
-Runs every experiment with Gemma 3 4B (gemma3:4b), one after the other:
-the 4 prompts on the validation sample and the final evaluation on the test sample.
-Results go to results/gemma/.
+Runs the 4 prompts (version 2) with Gemma 3 4B (Google) (gemma3:4b) on the VALIDATION sample,
+one after the other. Results go to results/gemma/.
+
+The test sample is NOT run here: first compare the prompts on validation,
+choose the best one and only then run src/final_evaluation/gemma_final.py.
 
 Run from the project root:  python src/gemma/run_all.py
 '''
@@ -13,8 +15,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SCRIPTS = ["zero_shot.py", "definitions.py", "few_shot.py", "chain_of_thought.py",
-           os.path.join("..", "final_evaluation", "gemma_few_shot.py")]  # final evaluation (test)
+SCRIPTS = ["zero_shot.py", "definitions.py", "few_shot.py", "chain_of_thought.py"]
 
 for script in SCRIPTS:
     print(f"\n===== {script} =====")
