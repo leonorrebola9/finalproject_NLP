@@ -1,10 +1,10 @@
 # Marcador de Sentimentos para Comentários de Redes Sociais
 
-Aplicação que usa **Modelos de Linguagem de Grande Escala (LLMs)** para classificar o sentimento de comentários de redes sociais e marcá-los com o seguinte esquema de cores:
+Aplicação que usa **Modelos de Linguagem de Larga Escala (LLMs)** para classificar o sentimento de comentários de redes sociais e marcá-los com o seguinte esquema de cores:
 
 🔴 **Negativo** · 🟢 **Positivo** · 🟡 **Ambíguo** · ⚪ **Neutro**
 
-Os LLMs não são treinados: recebem apenas um *prompt*, e **tudo corre localmente** no computador, através do [Ollama](https://ollama.com). \
+Os LLMs recebem apenas um *prompt*, e **tudo corre localmente** através do [Ollama](https://ollama.com). \
 A qualidade foi medida no dataset **GoEmotions** (Google), comparando três modelos e quatro estratégias de *prompting*. A aplicação analisa comentários de vídeos do **YouTube** e agrupa-os por temas.
 
 ![Aplicação](figures/app_preview.png)
