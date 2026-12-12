@@ -61,7 +61,7 @@ COLORS = {
 SENTIMENTS = ["negative", "positive", "ambiguous", "neutral"]
 
 # Colors of the topics (clusters)
-TOPIC_COLORS = ["#7B3FA0", "#D6609A", "#3E8E8E", "#E08E3C", "#4A6FD1", "#8C6D3F"]
+TOPIC_COLORS = ["#3E8E8E", "#4A6FD1", "#E08E3C", "#7B3FA0", "#8C6D3F", "#2F4858"]  # no reds (red = negative)
 
 EXAMPLES = """This is the best thing I've seen all week, thank you!
 What a waste of time, the devs clearly don't care about us.
@@ -268,53 +268,57 @@ def section(title):
 CSS = """
 <style>
 .block-container {padding-top: 2rem; max-width: 1100px;}
-h1 {color: #5B2A86 !important; margin-bottom: 0 !important;}
-.subtitle {color: #4A3A5C; font-size: 1.05rem; margin: 2px 0 8px 0;}
+h1 {color: #0F0F0F !important; margin-bottom: 0 !important;}
+.subtitle {color: #3F3F3F; font-size: 1.05rem; margin: 2px 0 8px 0;}
 .legend {display: flex; gap: 18px; flex-wrap: wrap;}
-.legend span {display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; color: #4A3A5C;}
+.legend span {display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; color: #3F3F3F;}
 .legend i {width: 11px; height: 11px; border-radius: 50%; display: inline-block;}
-.section {font-size: 1.2rem; font-weight: 600; color: #5B2A86; margin: 6px 0 8px 0;}
+.section {font-size: 1.2rem; font-weight: 600; color: #0F0F0F; border-left: 4px solid #CC0000; padding-left: 10px; margin: 6px 0 8px 0;}
 .card {padding: 12px 16px; margin: 10px 0; border-radius: 10px;
-       box-shadow: 0 1px 3px rgba(91, 42, 134, 0.10);}
+       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);}
 .tag {color: white; font-size: 0.75rem; font-weight: 600; padding: 2px 10px;
       border-radius: 999px; letter-spacing: 0.3px;}
 .paragraph {background: white; border-radius: 12px; padding: 18px 20px; line-height: 2.1;
-            font-size: 1.05rem; color: #2D1B3D; box-shadow: 0 1px 3px rgba(91, 42, 134, 0.10); margin-bottom: 6px;}
+            font-size: 1.05rem; color: #0F0F0F; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); margin-bottom: 6px;}
 .hl {padding: 3px 4px; border-radius: 4px;}
-.why {margin-top: 6px; font-size: 0.85rem; color: #4A3A5C;}
-.why summary {cursor: pointer; color: #6B5A7A; font-size: 0.8rem;}
-.likes {float: right; font-size: 0.82rem; color: #4A3A5C;}
-.comment {margin-top: 8px; color: #2D1B3D; font-size: 0.98rem;}
+.why {margin-top: 6px; font-size: 0.85rem; color: #3F3F3F;}
+.why summary {cursor: pointer; color: #606060; font-size: 0.8rem;}
+.likes {float: right; font-size: 0.82rem; color: #3F3F3F;}
+.comment {margin-top: 8px; color: #0F0F0F; font-size: 0.98rem;}
 .stats {display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 6px 0 14px 0;}
 .stat {background: white; border-radius: 12px; padding: 14px 16px; display: flex; gap: 12px;
-       align-items: center; box-shadow: 0 1px 3px rgba(91, 42, 134, 0.10);}
+       align-items: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);}
 .dot {width: 12px; height: 12px; border-radius: 50%;}
-.stat-value {font-size: 1.6rem; font-weight: 700; color: #2D1B3D; line-height: 1;}
-.stat-label {font-size: 0.85rem; color: #6B5A7A; margin-top: 2px;}
-.empty {background: white; border: 2px dashed #DCC6EA; border-radius: 12px; padding: 36px;
-        text-align: center; color: #6B5A7A; line-height: 1.8;}
+.stat-value {font-size: 1.6rem; font-weight: 700; color: #0F0F0F; line-height: 1;}
+.stat-label {font-size: 0.85rem; color: #606060; margin-top: 2px;}
+.empty {background: white; border: 2px dashed #D9D9D9; border-radius: 12px; padding: 36px;
+        text-align: center; color: #606060; line-height: 1.8;}
 .topic-card {background: white; border-radius: 12px; padding: 14px 16px; height: 100%;
-              box-shadow: 0 1px 3px rgba(91, 42, 134, 0.12); margin-bottom: 12px;}
-.topic-name {font-size: 1.05rem; font-weight: 700; color: #2D1B3D;}
-.topic-meta {font-size: 0.85rem; color: #6B5A7A; margin: 4px 0;}
+              box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10); margin-bottom: 12px;}
+.topic-name {font-size: 1.05rem; font-weight: 700; color: #0F0F0F;}
+.topic-meta {font-size: 0.85rem; color: #606060; margin: 4px 0;}
 .minibar {display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 8px 0 10px 0;}
-.example {font-size: 0.88rem; color: #2D1B3D; background: #FBF8FD; border-radius: 6px;
+.example {font-size: 0.88rem; color: #0F0F0F; background: #F7F7F7; border-radius: 6px;
           padding: 6px 10px; margin-top: 6px;}
-.example-likes {color: #6B5A7A; font-size: 0.78rem; white-space: nowrap;}
-.side-legend {display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; color: #4A3A5C;}
+.example-likes {color: #606060; font-size: 0.78rem; white-space: nowrap;}
+.side-legend {display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; color: #3F3F3F;}
 .side-legend i {width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px;}
 </style>
 """
 
 
 # ---------- Page ----------
-st.set_page_config(page_title="Marcador de Sentimentos", page_icon="🔖", layout="wide")
+st.set_page_config(page_title="Marcador de Sentimentos", page_icon="▶️", layout="wide")
 st.markdown(CSS, unsafe_allow_html=True)
+# Each filter tag ("Mostrar:") in the color of its sentiment, instead of the theme red
+st.markdown("<style>" + "".join(
+    f'span[data-tag][aria-label="{label}"] {{background-color: {accent} !important;}}'
+    for _, accent, label in COLORS.values()) + "</style>", unsafe_allow_html=True)
 
 
 # ----- Sidebar: settings -----
 with st.sidebar:
-    st.markdown("## 🔖 Marcador de Sentimentos")
+    st.markdown("## ▶️ Marcador de Sentimentos")
     st.divider()
 
     source = st.radio("**Origem dos comentários**", [YOUTUBE, LINES, TEXT])
