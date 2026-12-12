@@ -211,31 +211,57 @@ def bar_chart(values, axis_title):
 @st.cache_data(show_spinner=False)
 def get_topics(texts, n_topics):
     """Group the comments into topics and name each one (saved, so it only runs once)."""
-    labels, points = find_topics(list(texts), n_topics)
+    labels, points, silhouette = find_topics(list(texts), n_topics)
+    groups = [[t for t, label in zip(texts, labels) if label == k] for k in range(n_topics)]
     names = []
-    for k in range(n_topics):
-        group = [t for t, label in zip(texts, labels) if label == k]
-        names.append(f"{k + 1}. {name_topic(group)}")
-    return [names[label] for label in labels], points, names
+    for k, group in enumerate(groups):
+        others = [t for t, label in zip(texts, labels) if label != k]
+        names.append(f"{k + 1}. {name_topic(group, others)}")
+    return [names[label] for label in labels], points, names, silhouette
 
 
 def topics_chart(df, names):
-    """Horizontal stacked bars: how many comments of each sentiment in each topic."""
+    """Horizontal bars (each topic = 100%): percentage of each sentiment in each topic."""
     data = df.groupby(["topic", "sentiment"]).size().reset_index(name="Comentários")
+    data["Percentagem"] = data["Comentários"] / data.groupby("topic")["Comentários"].transform("sum")
     data["Sentimento"] = data["sentiment"].map(lambda s: COLORS[s][2])
     labels = [COLORS[s][2] for s in SENTIMENTS]
-    chart = alt.Chart(data).mark_bar().encode(
+    chart = alt.Chart(data).mark_bar(size=26).encode(
         y=alt.Y("topic", sort=names, title=None,
                 axis=alt.Axis(labelOverlap=False, labelLimit=300, labelFontSize=13)),
-        x=alt.X("Comentários", title="Comentários", axis=alt.Axis(tickMinStep=1, format="d")),
+        x=alt.X("Percentagem", stack="normalize", title=None, axis=alt.Axis(format="%")),
         color=alt.Color("Sentimento", scale=alt.Scale(domain=labels, range=[COLORS[s][1] for s in SENTIMENTS]),
                         legend=alt.Legend(orient="top", title=None)),
         order=alt.Order("sentiment_order:Q"),
-        tooltip=["topic", "Sentimento", "Comentários"],
+        tooltip=[alt.Tooltip("topic", title="Tema"), "Sentimento", "Comentários",
+                 alt.Tooltip("Percentagem", format=".0%")],
     ).transform_calculate(
         sentiment_order=f"indexof({labels}, datum.Sentimento)"
-    ).properties(height=70 * len(names))
+    ).properties(height=60 * len(names) + 40)
     st.altair_chart(chart, use_container_width=True)
+
+
+def topic_card(name, group, color):
+    """Card with the name of the topic, its main sentiment and the 2 comments with more likes."""
+    n = len(group)
+    counts = group["sentiment"].value_counts()
+    main = counts.idxmax()
+    pct = round(100 * counts.max() / n)
+    minibar = "".join(f'<div style="width:{100 * counts.get(s, 0) / n}%; background:{COLORS[s][1]};"></div>'
+                      for s in SENTIMENTS)
+    examples = ""
+    for r in group.sort_values("likes", ascending=False).head(2).itertuples():
+        text = r.text if len(r.text) <= 140 else r.text[:137] + "..."
+        examples += (f'<div class="example" style="border-left:3px solid {COLORS[r.sentiment][1]};">'
+                     f'{html.escape(text)} <span class="example-likes">👍 {int(r.likes)}</span></div>')
+    return (
+        f'<div class="topic-card" style="border-top:5px solid {color};">'
+        f'<div class="topic-name">{html.escape(name)}</div>'
+        f'<div class="topic-meta">{n} comentários · sobretudo <b style="color:{COLORS[main][1]};">'
+        f'{COLORS[main][2].lower()}</b> ({pct}%)</div>'
+        f'<div class="minibar">{minibar}</div>'
+        f'<div class="topic-meta">Comentários com mais likes:</div>{examples}</div>'
+    )
 
 
 def map_chart(df, names, color_by):
@@ -287,6 +313,14 @@ h1 {color: #5B2A86 !important; margin-bottom: 0 !important;}
 .stat-label {font-size: 0.85rem; color: #6B5A7A; margin-top: 2px;}
 .empty {background: white; border: 2px dashed #DCC6EA; border-radius: 12px; padding: 36px;
         text-align: center; color: #6B5A7A; line-height: 1.8;}
+.topic-card {background: white; border-radius: 12px; padding: 14px 16px; height: 100%;
+              box-shadow: 0 1px 3px rgba(91, 42, 134, 0.12); margin-bottom: 12px;}
+.topic-name {font-size: 1.05rem; font-weight: 700; color: #2D1B3D;}
+.topic-meta {font-size: 0.85rem; color: #6B5A7A; margin: 4px 0;}
+.minibar {display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 8px 0 10px 0;}
+.example {font-size: 0.88rem; color: #2D1B3D; background: #FBF8FD; border-radius: 6px;
+          padding: 6px 10px; margin-top: 6px;}
+.example-likes {color: #6B5A7A; font-size: 0.78rem; white-space: nowrap;}
 .side-legend {display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; color: #4A3A5C;}
 .side-legend i {width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px;}
 </style>
@@ -436,25 +470,49 @@ if view == TOPICS:
         st.stop()
     try:
         with st.spinner("A agrupar os comentários por temas..."):
-            topic, points, names = get_topics(tuple(df["text"]), n_topics)
+            topic, points, names, silhouette = get_topics(tuple(df["text"]), n_topics)
     except Exception as e:
         st.error("Não foi possível agrupar os comentários. Confirma que descarregaste o modelo "
-                 f"de embeddings (ollama pull nomic-embed-text). Detalhe: {str(e)[:150]}")
+                 f"de embeddings (ollama pull bge-m3). Detalhe: {str(e)[:150]}")
         st.stop()
     topics_df = df.assign(topic=topic, x=points[:, 0], y=points[:, 1])
+    topic_colors = dict(zip(names, TOPIC_COLORS))
 
-    st.markdown("**Sentimento em cada tema**")
+    # Quality of the grouping (silhouette score, from -1 to 1)
+    if silhouette < 0.1:
+        quality = "os temas estão pouco separados (os comentários são parecidos entre si)"
+    elif silhouette < 0.25:
+        quality = "os temas estão razoavelmente separados"
+    else:
+        quality = "os temas estão bem separados"
+    st.info(f"**Qualidade do agrupamento (silhouette):** {silhouette:.2f} → {quality}. "
+            "Varia entre -1 e 1; quanto maior, mais distintos são os temas.")
+
+    # 1) One card per topic
+    st.markdown("**Temas encontrados**")
+    columns = st.columns(min(3, len(names)))
+    for i, name in enumerate(names):
+        group = topics_df[topics_df["topic"] == name]
+        columns[i % len(columns)].markdown(topic_card(name, group, topic_colors[name]), unsafe_allow_html=True)
+
+    # 2) Sentiment of each topic, in percentage
+    st.markdown("**Sentimento em cada tema (%)**")
     topics_chart(topics_df, names)
 
-    st.markdown("**Mapa dos comentários**")
-    color_by = st.radio("Colorir por:", ["Tema", "Sentimento"], horizontal=True)
-    map_chart(topics_df, names, color_by)
-    st.caption("Cada ponto é um comentário. Comentários próximos falam de coisas parecidas. "
-               "Passa o rato por cima de um ponto para ver o comentário.")
-
+    # 3) All the comments of each topic
     st.markdown("**Comentários de cada tema**")
     for name in names:
         group = topics_df[topics_df["topic"] == name]
         with st.expander(f"{name} ({len(group)} comentários)"):
             st.markdown("".join(colored_box(r.text, r.sentiment, r.likes) for r in group.itertuples()),
                         unsafe_allow_html=True)
+
+    # 4) Map of the comments (optional)
+    with st.expander("🔍 Ver mapa dos comentários"):
+        st.caption("Cada ponto é um comentário. Os modelos transformam cada comentário numa lista de números; "
+                   "o mapa resume esses números em duas dimensões. Por isso, os eixos não têm um significado "
+                   "próprio: o que importa é a distância. Pontos próximos são comentários parecidos, e "
+                   "grupos de pontos da mesma cor bem separados indicam temas bem distintos. "
+                   "Passa o rato por cima de um ponto para ver o comentário.")
+        color_by = st.radio("Colorir por:", ["Tema", "Sentimento"], horizontal=True)
+        map_chart(topics_df, names, color_by)
