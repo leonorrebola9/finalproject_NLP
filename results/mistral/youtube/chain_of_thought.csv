@@ -1,0 +1,182 @@
+id,video,text,sentiment,prediction,reasoning
+1,video_3,"Hunter Shaffer wrote Jules’s special episode herself, and like you said, it was the best of the show. Hunter wrote a better story than Sam ever could, and he resents her for it.",ambiguous,negative,"Is an emotion clearly expressed? Yes, the author resents Hunter for writing a better story than Sam, which is resentment."
+2,video_2,British after realizing the conditions are getting worse: “Aight imma head out”,negative,negative,"Is an emotion clearly expressed? Yes, the author humorously expresses their frustration, which is annoyance."
+3,f1,"""my wild card prediction is charles leclerc world drivers champion.. mek...meeek....meeeeek didnt happen"" 🤣",neutral,positive,"Is an emotion clearly expressed? Yes, the author finds it funny, which is amusement."
+4,video_3,Erin Moriarty suddenly left the show mid season 5 due to an illness. She came back for the finale. That's why her plot seems disconnected.,neutral,negative,"Is an emotion clearly expressed? Yes, the author expresses concern about the disconnected plot, which can be seen as a form of disappointment."
+5,f1,i think lando had a hyperfixation,positive,ambiguous,"Is an emotion clearly expressed? Yes, the author seems to be expressing a judgment or opinion about someone's behavior, which can be interpreted as disapproval or concern."
+6,f1,"Looking forward to all the ""Save the dogs Lando!"" signs next year",positive,positive,"Is an emotion clearly expressed? Yes, the author is looking forward to something, which is excitement."
+7,video_2,Would I be wrong in saying that England kind of botched this entire thing and kind of gets let off the hook for creating a lot of this conflict?,negative,negative,"Is an emotion clearly expressed? Yes, the author expresses a critical opinion about England's role in a conflict, which can be considered disapproval."
+8,video_2,I feel britain is that kid in school who will start a fight between two students and then run away,negative,negative,"Is an emotion clearly expressed? Yes, the author expresses a negative sentiment towards Britain, which can be classified as disapproval or criticism."
+9,video_3,Euphoria is like a car crash that’s taken me 7 years to drive around. I’ve never touched this show & I never will.,negative,negative,"Is an emotion clearly expressed? Yes, the author expresses a strong negative emotion towards the show ""Euphoria"", which is disgust and disapproval."
+10,video_3,Greed is killing some of our favorite shows. They will keep making it until people hate the shit out of it.,negative,negative,"Is an emotion clearly expressed? Yes, the author expresses anger towards greed."
+11,video_3,"YES. The Boys finale ABSOLUTELY needed to be two episodes with Butcher as the true final boss. Sadly, we had to spend 60% of the season's runtime on a spinoff and a plot twist that had no impact at all on the endgame. Kripke, once upon a time you knew how to S5 finale real good.",negative,negative,"Is an emotion clearly expressed? Yes, the author expresses disappointment and frustration."
+12,video_2,I was expecting an Israel Palestine debate in the comment but all I see is people from both sides dissing the British and I love it,positive,positive,"Is an emotion clearly expressed? Yes, the author finds it enjoyable to see people from both sides dissing the British, which is amusement."
+13,video_2,I wish the world was happy and we all were friends,positive,positive,"Is an emotion clearly expressed? Yes, the author expresses a wish for happiness and friendship, which is optimism and caring."
+14,f1,I love whatever's wrong with Lando 😂,positive,positive,"Is an emotion clearly expressed? Yes, the author expresses love, which is a positive emotion."
+15,video_3,Watching this after Sam Levinson did an interview and basically called sex workers lazy people who are essentially taking an easy short cut … whewwww,negative,negative,"Is an emotion clearly expressed? Yes, the author expresses disapproval towards Sam Levinson's comments about sex workers."
+16,video_2,I gently open the comments,neutral,neutral,"Is an emotion clearly expressed? No, the author is simply stating an action."
+17,f1,The different vibes between Alex and Kimi😭,neutral,negative,"Is an emotion clearly expressed? Yes, the author expresses sadness or nostalgia (the use of the crying emoji indicates an emotional response)."
+18,f1,Lando musthave watched a sad video about rescue dogs that day💔😭,neutral,negative,"Is an emotion clearly expressed? Yes, the author expresses sadness for Lando."
+19,video_3,"0:17 judging by IMDb, it looks like The Bear at least ended on a good note.",positive,neutral,"Is an emotion clearly expressed? No, the author is stating a fact about a TV show."
+20,video_3,"Personally, I think most of these shows start floundering around before their final season, but people treat those flaws as accidents instead of the author not giving a shit.",negative,negative,"Is an emotion clearly expressed? Yes, the author expresses their opinion about the shows, which can be seen as disappointment or frustration."
+21,f1,Kimi exceeded the expectations of everyone including himself,positive,positive,"Is an emotion clearly expressed? Yes, the author expresses admiration for Kimi."
+22,video_3,"Erin Moriarty’s illness was so severe she could barely walk on set, so it makes sense she doesn’t do much if any action scenes",neutral,neutral,"Is an emotion clearly expressed? No, the author is only stating a fact about Erin Moriarty's health."
+23,video_2,"Britain: 
+
+*""heres your country bro""*",negative,neutral,"Is an emotion clearly expressed? No, the author is stating a fact."
+24,f1,Carlos is such a ragebait for saying Charles wining a WDC😭,ambiguous,negative,"Is an emotion clearly expressed? Yes, the author expresses sadness for Carlos' statement."
+25,video_3,"In the wake of this string of terrible finales, I’m so glad The Bear broke that curse and created one of the most beautiful and perfect finales I’ve ever seen",positive,positive,"Is an emotion clearly expressed? Yes, the author expresses joy and appreciation, which are positive emotions."
+26,f1,Lando gamed the system,neutral,negative,"Is an emotion clearly expressed? Yes, the author implies Lando cheated, which is disapproval."
+27,video_3,"the fact that only 3 of the actors who acted in ""assasination nation"" worked with Levinson again says a lot about his character.",negative,negative,"Is an emotion clearly expressed? Yes, the author implies disapproval towards Levinson's character based on the actors' choices, which is disapproval."
+28,video_2,British foreign policy was pretty much a teacher leaving the class and telling the kids to stay quiet and get along,negative,negative,"Is an emotion clearly expressed? Yes, the author is critical of British foreign policy, which can be seen as disapproval."
+29,f1,"Lando didn't get wdc because he was too busy saving dogs 
+
+In a different universe",neutral,positive,"Is an emotion clearly expressed? Yes, the author humorously implies that Lando didn't win an award because he was saving dogs, which is amusement."
+30,f1,Not them all being disappointed,neutral,negative,"Is an emotion clearly expressed? Yes, the author expresses disappointment (implied by ""not all being disappointed"")."
+31,f1,Alex is the funniest istg his humour needs more recognition 🥹😭,positive,positive,"Is an emotion clearly expressed? Yes, the author expresses admiration and joy for Alex's humor."
+32,video_3,"It says so much about Sam Levinson that left to his own devices, with no other artists to steal from, to end his edgy TV show he serves up a poorly executed Tarantino homage. Dude, Tarantino was edgy in 1994 THIRTY YEARS AGO. How embarrassing.",negative,negative,"Is an emotion clearly expressed? Yes, the author expresses disappointment and embarrassment towards Sam Levinson and his work."
+33,video_3,The fact the commentary on Sam Levinson from The Idol video still perfectly applies is hilarious lol,ambiguous,positive,"Is an emotion clearly expressed? Yes, the author finds it funny, which is amusement."
+34,video_2,Britain and the US are the two bullies in class who sit right at the back corner and annoy almost every student.,negative,negative,"Is an emotion clearly expressed? Yes, the author compares Britain and the US to bullies, which is a negative comparison."
+35,video_2,"There is an Indian saying states that if two fish hate each other, it's most likely that a British caused that.
+
+
+Edit: not sure where the saying is originally from, but I've heard from India.",negative,neutral,"Is an emotion clearly expressed? No, the author is sharing a cultural saying without showing a feeling."
+36,f1,Albon deserves his own talk show.,positive,positive,"Is an emotion clearly expressed? Yes, the author expresses admiration, which is positive."
+37,video_2,This was a video in 2016 which aged well,positive,neutral,"Is an emotion clearly expressed? No, the author is expressing an opinion about a video, but does not show a feeling."
+38,video_3,I don’t have to sleep now thank you,ambiguous,positive,"Is an emotion clearly expressed? Yes, the author is grateful for not having to sleep, which is gratitude."
+39,video_2,"The British :
+Israel this is Palestine, Palestine this is Israel. This land is for you two .... Aight seee ya !",negative,neutral,"Is an emotion clearly expressed? No, the author is stating a fact about a conflict."
+40,f1,lando mustve been obsessed with dogs that day,neutral,positive,"Is an emotion clearly expressed? Yes, the author seems to be making a joke, which is amusement."
+41,video_2,"Britain and France be like: ""Hobbies include drawing straight lines on maps""",negative,positive,"Is an emotion clearly expressed? Yes, the author humorously compares Britain and France, which is amusement."
+42,f1,just out here forcing alex to relive the trauma from the year,ambiguous,positive,"Is an emotion clearly expressed? Yes, the author seems to be expressing empathy or concern for Alex, which can be categorized as caring."
+43,f1,"Lando, do it for the dogs man!",neutral,positive,"Is an emotion clearly expressed? Yes, the author is asking someone to do something, which implies desire or excitement."
+44,f1,We didn't see George or max so Alex casually brings rustappen for us,neutral,neutral,"Is an emotion clearly expressed? No, the author is describing a situation in a neutral tone."
+45,video_2,"When you see the words ""Israel-Palestine"" and ""simple"" in the same sentance 
+
+*Really ?*",negative,ambiguous,"Is an emotion clearly expressed? Yes, the author expresses disbelief, which is surprise."
+46,video_3,I still don’t understand how Anthony Star along Jacob and Sam from Interview with the Vampire have not been nominated or won any awards,ambiguous,negative,"Is an emotion clearly expressed? Yes, the author expresses disappointment that certain actors have not been nominated or won awards, which is disappointment."
+47,video_3,Hiring Hans Zimmer as the composer of Euphoria is like hiring Gordon Ramsay as your school cafetaria cook and every day you've got five course meals during lunch breaks.,ambiguous,positive,"Is an emotion clearly expressed? Yes, the author is excited about the collaboration between Hans Zimmer and Euphoria, which is excitement."
+48,video_2,"Everyone: “so how complicated is your history?”
+The Middle East: “ *yes* “",neutral,positive,"Is an emotion clearly expressed? Yes, the author humorously implies that the Middle East has a complicated history, which is amusement."
+49,f1,"Nobody:
+
+Lando: Dogs",neutral,neutral,"Is an emotion clearly expressed? No, the comment is a joke without any clear emotion."
+50,f1,Lando: Dogs,neutral,neutral,"Is an emotion clearly expressed? No, the author does not express any emotion."
+51,video_2,"Everyone: This is Britain and France's Fault!
+UN: Uhh, yeah what they said.",negative,neutral,"Is an emotion clearly expressed? No, the author repeats what others have said in a matter-of-fact tone, without showing a feeling."
+52,f1,Alex is suffering at the hands of Williams 😂,ambiguous,positive,"Is an emotion clearly expressed? Yes, the author finds it funny, which is amusement."
+53,f1,"Lando ""heart eyes-saving dogs"" norris",neutral,positive,"Is an emotion clearly expressed? Yes, the author expresses affection towards Lando Norris, which is love."
+54,video_3,"The biggest problem is saving everything for the final few episodes, instead of ending them when they naturally should end.",negative,negative,"Is an emotion clearly expressed? Yes, the author expresses disappointment."
+55,video_2,"""Cant you see history repeating itself?""
+
+""No.""
+
+""Why not?""
+
+""It was never history, because the conflict never ended. It didnt repeat, It continued.""",negative,ambiguous,"Is an emotion clearly expressed? Yes, the authors express confusion and curiosity (the second author is asking a question)."
+56,video_3,Finales so bad that he remembered his login,ambiguous,negative,"Is an emotion clearly expressed? Yes, the author remembers their login due to a bad finale, which shows disappointment."
+57,f1,lando saw the mcl40 and said naah,neutral,neutral,"Is an emotion clearly expressed? No, the author is simply stating what Lando said."
+58,f1,"Lando's definitely the kind of guy to do his exam from back to front.
+Well played.",positive,positive,"Is an emotion clearly expressed? Yes, the author finds Lando's action clever, which is amusement."
+59,video_2,Why am i not surprised brits are involved here as well,negative,ambiguous,"Is an emotion clearly expressed? Yes, the author expresses surprise and possibly annoyance."
+60,video_2,"There is a famous saying “if there is a conflict in two countries, look for UK in their history.”",negative,neutral,"Is an emotion clearly expressed? No, the author only gives an opinion in a calm tone, without showing a feeling."
+61,f1,Is Lando even trying,negative,ambiguous,"Is an emotion clearly expressed? Yes, the author seems to be questioning Lando's effort, which could be interpreted as disappointment or frustration."
+62,f1,where's everyone going? BINGO?,neutral,neutral,"Is an emotion clearly expressed? No, the author is asking a question in a casual tone, without showing a feeling."
+63,video_2,I was expecting people to be screaming at each other in the comments but was pleasantly surprised that everyone’s just knocking the British,positive,positive,"Is an emotion clearly expressed? Yes, the author is pleasantly surprised, which is joy."
+64,f1,I can't believe that the Season is allready over,neutral,negative,"Is an emotion clearly expressed? Yes, the author expresses disappointment."
+65,video_2,"the music should be louder, I can almost hear the narration",negative,positive,"Is an emotion clearly expressed? Yes, the author expresses a desire for the music to be louder, which is desire."
+66,video_2,To think this video was from 8 years ago,neutral,neutral,"Is an emotion clearly expressed? No, the author is expressing a fact about the video's age, not showing a feeling."
+67,video_2,While Britain is just sitting there with some popcorn,negative,positive,"Is an emotion clearly expressed? Yes, the author seems to be amused or entertained, which is amusement."
+68,video_3,"I once saw a tweet that said. ""Sam Levingson thinks he's Ryan Murphy, and Ryan Murphy thinks he's John Waters, and John Waters thinks he's a turkey sandwich""",negative,positive,"Is an emotion clearly expressed? Yes, the author is making a humorous comparison, which is amusement."
+69,video_2,"UK : Prepare for trouble
+US : And make it double",negative,neutral,"Is an emotion clearly expressed? No, the author is quoting lyrics from a song, without showing a feeling."
+70,f1,lando saying nailed it after doing nothing he said he would is peak,positive,negative,"Is an emotion clearly expressed? Yes, the author finds it ironic that Lando did nothing he promised but still claims to have ""nailed it"", which is irony and disapproval."
+71,video_2,jeez to think that this video was made about 5 years ago. 2021 isn’t going so well rn. be safe everyone,ambiguous,negative,"Is an emotion clearly expressed? Yes, the author expresses concern about the current year, which can be seen as a form of sadness or disappointment."
+72,video_2,*_Then everything changed when the British nation attacked!_*,negative,positive,"Is an emotion clearly expressed? Yes, the author expresses excitement and possibly patriotism (using the word ""attacked"")."
+73,f1,"1:36 dude, didn't you get married???",neutral,ambiguous,"Is an emotion clearly expressed? Yes, the author is surprised that the person didn't get married yet, which is surprise."
+74,f1,"Kimi knows his goal, and he achieved that all",positive,positive,"Is an emotion clearly expressed? Yes, the author expresses admiration for Kimi."
+75,f1,What in the world is it with Lando and rescuing dogs 😭😭😭,neutral,positive,"Is an emotion clearly expressed? Yes, the author expresses joy and affection towards Lando rescuing dogs, which is love and joy."
+76,video_2,"Britain basically came in, made a mess, and then expected the hosts to figure it out themselves.",negative,negative,"Is an emotion clearly expressed? Yes, the author expresses disappointment and frustration, which are negative."
+77,f1,"""thank you everyone, I'm gonna go cry now"" albonooooo",neutral,negative,"Is an emotion clearly expressed? Yes, the author expresses sadness (indicated by ""cry now"")."
+78,f1,"""Rescuing dogs all day and all night"" OH MY SHAYLAA😭😭🫶🏻",positive,positive,"Is an emotion clearly expressed? Yes, the author expresses joy and excitement."
+79,video_2,"To my Jewish brothers and my Palestinian friends, I pray we all get along 🙏",positive,positive,"Is an emotion clearly expressed? Yes, the author prays for peace between two groups, which is optimism and caring."
+80,video_2,Britishers did the same thing to India and Pakistan,neutral,neutral,"Is an emotion clearly expressed? No, the author is stating a historical fact without showing a feeling."
+81,video_3,I really wish producers could just admit they ran out of ideas and just quit their shows while their ahead.,negative,negative,"Is an emotion clearly expressed? Yes, the author expresses disappointment and frustration, which are negative."
+82,video_3,Still insane that breaking bad’s is basically the gold standard for a tv show ending and it’s lowkey the most  crime cliche ending ever in terms of Walter’s fate,ambiguous,ambiguous,"Is an emotion clearly expressed? Yes, the author expresses disappointment and surprise about the ending of Breaking Bad, which can be categorized as ambiguous sentiment as it contains both positive (admiration for the show) and negative (disappointment with the ending) emotions."
+83,f1,I thought this was secret Santa.. 😔😔😔😔😔😔,negative,negative,"Is an emotion clearly expressed? Yes, the author expresses sadness."
+84,f1,Lando sounds like he's auditioning for a Miss World pageant.,ambiguous,positive,"Is an emotion clearly expressed? Yes, the author finds Lando's speech humorous, which is amusement."
+85,video_3,Euphoria season 3 really felt like Sam Levinson binged Quentin Tarantino movies while doing tons of coke and just went completely off the rails (pun intended). I honestly would have been ok if the whole thing was a dream Rue had when she relapses.,negative,negative,"Is an emotion clearly expressed? Yes, the author expresses disappointment and disapproval towards the show ""Euphoria season 3""."
+86,f1,"""I am a civil servant to Williams""              - Alex Albon, 2026",neutral,neutral,"Is an emotion clearly expressed? No, the author does not express any emotion."
+87,f1,Colapinto winning the ALMOST with every category,neutral,neutral,"Is an emotion clearly expressed? No, the author is stating a fact about a game."
+88,f1,So Alex really just manifested his own bad luck.. YIKES,negative,ambiguous,"Is an emotion clearly expressed? Yes, the author expresses surprise and possibly amusement (using ""YIKES"")."
+89,video_2,"everyone: So how many border problems do you want to create?
+U.K: Yes",negative,neutral,"Is an emotion clearly expressed? No, the comment is a question and a response, but neither shows a clear emotion."
+90,video_3,42:34 he is bitter that the best received episode is the one she wrote and punished her with shitty writing for season 2 & 3. The redemption arc for the adult man who statutory raped her was particularly egregious.,negative,negative,"Is an emotion clearly expressed? Yes, the author expresses anger and disgust towards the show's writing."
+91,f1,Lando's prediction: DOGS,neutral,positive,"Is an emotion clearly expressed? Yes, the author is making a prediction, which can be seen as excitement or amusement."
+92,video_2,He starts off by saying it’s not about religion. Then talks about religion for 10 minutes.,negative,ambiguous,"Is an emotion clearly expressed? Yes, the author finds it confusing that the speaker talks about religion despite saying it's not about religion, which is confusion."
+93,video_3,I love how everyone is now making video essays on bad final seasons/finales because there have been SOOOO many in the past few years...or months...😂,ambiguous,positive,"Is an emotion clearly expressed? Yes, the author expresses amusement (laughing emoji)."
+94,video_3,"After season 3 of Euphoria, I can confidently say that Sam Levinson has reached the level of ""social commentary"" of Uwe Boll.",negative,negative,"Is an emotion clearly expressed? Yes, the author compares a show to another, which can be seen as disapproval or criticism."
+95,video_2,"Who is here in 2025? The war didn’t start on Oct 7th, it started 1940s.",neutral,neutral,"Is an emotion clearly expressed? No, the author corrects a mistake calmly, without showing a feeling."
+96,video_2,"Thanks for watching! For more videos like this, head over to patreon.com/vox to join our community. Members get access to exclusive videos, conversations featuring our journalists, and more.",neutral,neutral,"Is an emotion clearly expressed? No, the author is simply thanking the viewer and inviting them to join their community."
+97,video_3,The show stopped being about taking down Vought and the evil corporate overlords because Amazon didn't want its audience getting any ideas.,negative,negative,"Is an emotion clearly expressed? Yes, the author is disappointed that the show didn't focus on certain themes, which is disappointment."
+98,f1,had lando gone to a shelter that day?,neutral,neutral,"Is an emotion clearly expressed? No, the author asks a question in a straightforward manner."
+99,video_3,"The Boys S5 marketing promised a Scorched Earth, 
+
+
+
+All we got was a slightly torched carpet",negative,negative,"Is an emotion clearly expressed? Yes, the author is disappointed with the marketing, which is disappointment."
+100,video_2,"Area with no conflicts: **Exists**
+European colonists: *_Hippity Hoppity this is now my property!_*",negative,positive,"Is an emotion clearly expressed? Yes, the author expresses sarcasm, which is a form of humor, making it amusement."
+101,video_3,"'Season 4 was a bit of a let down' bro you give it a 5/10, that's more than just a bit",neutral,negative,"Is an emotion clearly expressed? Yes, the author expresses disappointment (using the word ""let down"")."
+102,video_2,"Colonial History will always include 
+""and the British took""",negative,neutral,"Is an emotion clearly expressed? No, the author states a fact about colonial history."
+103,video_3,1:14 The Good Place has a great ending with a lot of heart. It was final and tied up loose ends.,positive,positive,"Is an emotion clearly expressed? Yes, the author expresses admiration for the ending of The Good Place."
+104,video_2,"So basically western europeans and mainly british messed up pretty much every single clean corner in the wrld.
+
+Ps: thanx for the 2k and sorry for the fight that i created down there",negative,negative,"Is an emotion clearly expressed? Yes, the author expresses anger towards Western Europeans and the British for their actions."
+105,f1,Lando have a DAWG in him 😂,positive,positive,"Is an emotion clearly expressed? Yes, the author laughs, which is amusement."
+106,video_2,spoilers: it got much worse,negative,negative,"Is an emotion clearly expressed? Yes, the author expresses disappointment or sadness as they mention that something got worse."
+107,video_2,The UN telling not to war is like telling 'The depressed person not to be Sad',negative,negative,"Is an emotion clearly expressed? Yes, the author uses a metaphor to express their frustration with the UN's inability to stop wars, which is frustration."
+108,f1,5:10 he must have all the details of the beef 🥺🥺🥺,neutral,positive,"Is an emotion clearly expressed? Yes, the author expresses excitement, which is positive."
+109,video_2,"""Unless something dramatic changes, whatever comes next will be much worse.""
+
+That sent chills down my spine.",negative,negative,"Is an emotion clearly expressed? Yes, the author expresses fear about the future."
+110,video_3,"34:44 so about this, the show said that Ryan was the first naturally born “supe” not just born in general. We see in Gen V supes can have kids they just dont get the supe genes naturally in their systems which is why they get injected at birth.",neutral,neutral,"Is an emotion clearly expressed? No, the author is explaining a point from the show."
+111,video_3,"I watched the final season of umbrella academy finally after being told not to.
+I can't name a serie that ended worse despite all the garbage we've been given since got to the boys",negative,negative,"Is an emotion clearly expressed? Yes, the author expresses disappointment with the ending of the Umbrella Academy series."
+112,video_2,"I applaud everyone coming here to learn what’s going on, rather than just relying on current news. Nice.",positive,positive,"Is an emotion clearly expressed? Yes, the author applauds others, which is admiration."
+113,video_2,Amazing how Interesting history is when you're not just learning it all to pass an exam,positive,positive,"Is an emotion clearly expressed? Yes, the author expresses interest and enjoyment, which are positive emotions."
+114,f1,alex in a genuine hostage situation here,ambiguous,negative,"Is an emotion clearly expressed? Yes, the author is in a hostage situation, which is fear."
+115,video_3,"All great TV series with *terrible* series finales: 
+""What happened?""
+
+Breaking Bad & Better Call Saul: 
+
+""We've still won.""",ambiguous,negative,"Is an emotion clearly expressed? Yes, the author expresses disappointment about the finales of certain TV series, which is negative."
+116,video_2,Love how most modern conflicts in the world can be traced back to the British using a ruler on a map.,negative,negative,"Is an emotion clearly expressed? Yes, the author expresses a sense of irony and disapproval towards the British, which falls under the negative sentiment category."
+117,video_2,I like how we all come back to this video every couple years every time a new chapter in this conflict breaks out.,ambiguous,positive,"Is an emotion clearly expressed? Yes, the author expresses nostalgia and interest, which is positive."
+118,video_3,"What they did to my girl Marie is UNFORGIVABLE, she had too much to offer for NOTHING.",negative,negative,"Is an emotion clearly expressed? Yes, the author expresses anger and sadness about what happened to Marie."
+119,f1,Lando doing an excellent job of spreading his bets lol,positive,positive,"Is an emotion clearly expressed? Yes, the author finds Lando's actions funny, which is amusement."
+120,f1,Lando nailed it with his wildcard prediction.,positive,positive,"Is an emotion clearly expressed? Yes, the author expresses approval and excitement towards Lando's prediction."
+121,video_3,The final season curse also known as terrible writing.,negative,negative,"Is an emotion clearly expressed? Yes, the author expresses disappointment and disapproval, which is negative."
+122,video_3,"It's not just Annie who's pregnant, they also introduced lots of children of supes in Generation V, there was Transluscent's son, then one of the main characters who was a son of another hero etc. They abandoned ""supes can't have kids"" plotline long ago",neutral,neutral,"Is an emotion clearly expressed? No, the author is stating facts and opinions without showing a feeling."
+123,f1,Lando sounds like a 6-year-old who was asked what he wants to grow up to do on career day.,ambiguous,negative,"Is an emotion clearly expressed? Yes, the author finds Lando's response immature, which is disapproval."
+124,video_2,"Britain, that one child who created the most trouble but gets away with everything in school.",negative,negative,"Is an emotion clearly expressed? Yes, the author compares Britain to a troublesome child, which can be seen as a form of frustration or annoyance."
+125,f1,Carlos saying ' Charles world drivers champion ' 😭😭😭,neutral,positive,"Is an emotion clearly expressed? Yes, the author is expressing joy and excitement."
+126,f1,"Lando ""saving dogs"" Norris",neutral,positive,"Is an emotion clearly expressed? Yes, the author seems to be amused or fond of Lando Norris, which is amusement."
+127,f1,Bearman’s french was one of the more impressive feats tbh,positive,neutral,"Is an emotion clearly expressed? No, the author is giving an opinion in a calm tone, without showing a feeling."
+128,video_3,"Squid Game, Stranger Things, The Boys, all shows that start off great but fumbled their ending, all for the sake of either milking said title of the show into a large, multi-media property, so that Executives can churn out more ways to make them more money",negative,negative,"Is an emotion clearly expressed? Yes, the author expresses disappointment and frustration, which are negative emotions."
+129,video_3,33:45 I wonder why the Amazon show pivoted away from holding evil power-hungry corporations accountable 😅,negative,ambiguous,"Is an emotion clearly expressed? Yes, the author expresses curiosity and surprise, which are ambiguous."
+130,video_3,the fact that one dude made a short horror version of the boys finale in a couple weeks which was better than the finale is what gets me,negative,positive,"Is an emotion clearly expressed? Yes, the author is impressed, which is admiration."
+131,video_2,"Everyone bashing Britain.
+The rest of the United nations: yeah what a bad guy.",neutral,ambiguous,"Is an emotion clearly expressed? Yes, the author seems to be mocking others, which is sarcasm."
+132,video_2,"This video is so old, it's fascinating how much things have evolved since then, and how tense the situation is now",ambiguous,ambiguous,"Is an emotion clearly expressed? Yes, the author finds the situation tense now, which is fear or anxiety."
+133,video_3,My biggest gripe with the Boys and Game of Thrones is that people act like the last season was the only bad one. Like season 4 of the Boys and season 7 (and most of 6) of GoT were both really bad.,negative,negative,"Is an emotion clearly expressed? Yes, the author expresses disappointment with certain seasons of TV shows, which is negative."
+134,video_3,"Never watched _Euphoria_ , but Sam Levinson certainly seems like someone who works in film and TV. It's amazing what Daddy's name and money can do. Max Landis would also know about that, albeit for different reasons.",negative,neutral,"Is an emotion clearly expressed? No, the author is expressing an opinion without showing a feeling."
+135,f1,"Lando’s strategy is pretty good,I must say😂😂😂",positive,positive,"Is an emotion clearly expressed? Yes, the author laughs, which is amusement."
+136,video_2,"Jerusalem: we are the most diverse peaceful place on earth 
+Brits: im about to end this man's whole career",negative,ambiguous,"Is an emotion clearly expressed? Yes, the author expresses amusement and disapproval towards the statement about Jerusalem."
+137,video_3,"Him saying he wanted a ""Realistic ending"" was so dumb because i know so many people that got clean and stay that way to this day.  I hate Sam i am.",negative,negative,"Is an emotion clearly expressed? Yes, the author expresses disapproval towards Sam and gratitude towards people who have managed to stay clean."
+138,f1,I just can't with Alex. this is so sad but hilarious at the same time.,neutral,ambiguous,"Is an emotion clearly expressed? Yes, the author finds the situation both sad and hilarious, which is a mix of sadness and amusement."
+139,video_2,"Britain is like my father : He created me, and left",negative,negative,"Is an emotion clearly expressed? Yes, the author seems to express a sense of abandonment or loss, which can be considered sadness."
+140,video_3,The boys final season was rushed but Euphoria's last season was straight up a different show,negative,negative,"Is an emotion clearly expressed? Yes, the author expresses disappointment about the final season of a show (The Boys) and disapproval about Euphoria's last season."
