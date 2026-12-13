@@ -50,7 +50,7 @@ Os resultados completos estão em `results/summary.csv` e na pasta `figures/`; o
 ├── data/
 │   ├── goemotions/             # GoEmotions (treino, validação e teste)
 │   ├── samples/                # amostras avaliadas (validação, teste e YouTube)
-│   └── youtube/                # comentários do YouTube anotados à mão (Excel)
+│   └── youtube/                # comentários do YouTube anotados à mão (CSV)
 ├── figures/                    # gráficos, matrizes de confusão e imagens da aplicação
 ├── report/                     # relatório (PDF)
 ├── results/                    # respostas de cada LLM (CSV)
