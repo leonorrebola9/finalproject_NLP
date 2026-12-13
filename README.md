@@ -23,7 +23,6 @@ A qualidade foi medida no dataset **GoEmotions** (Google), comparando três mode
 - **Gráficos:** número de comentários e de *likes* por sentimento.
 - A avaliação foi feita com comentários em inglês, pelo que a aplicação funciona melhor nessa língua.
 
-![Comentários classificados](figures/app_comentarios.png)
 
 ## Resultados principais
 
