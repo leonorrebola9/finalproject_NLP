@@ -23,9 +23,11 @@ A qualidade foi medida no dataset **GoEmotions** (Google), comparando três mode
 - **Gráficos:** número de comentários e de *likes* por sentimento.
 - A avaliação foi feita com comentários em inglês, pelo que a aplicação funciona melhor nessa língua.
 
+![Comentários classificados](figures/app_comentarios.png)
+
 ## Resultados principais
 
-Avaliação final no conjunto de teste (600 comentários, 150 por sentimento), com o *prompt* *chain-of-thought*:
+Avaliação final no conjunto de teste do GoEmotions (600 comentários, 150 por sentimento), com o *prompt* *chain-of-thought*:
 
 | Modelo | Accuracy | F1 macro |
 |---|---|---|
@@ -34,7 +36,11 @@ Avaliação final no conjunto de teste (600 comentários, 150 por sentimento), c
 | Llama 3.1 8B | 52,2% | 0,50 |
 | *Naive Bayes (treinado, referência)* | *55,8%* | *0,55* |
 
-Na validação, o *chain-of-thought* obteve a melhor *accuracy* nos três modelos e melhorou sobretudo a classe neutra. Os LLMs, sem treino, ficaram próximos de um classificador simples treinado com cerca de 40 mil comentários. Os resultados completos estão em `results/summary.csv` e na pasta `figures/`; o relatório está em `report/`.
+Na validação, o *chain-of-thought* obteve a melhor *accuracy* nos três modelos e melhorou sobretudo a classe neutra. Os LLMs, sem treino, ficaram próximos de um classificador simples treinado com cerca de 40 mil comentários.
+
+**No YouTube**, com 140 comentários anotados à mão, o Mistral obteve 52,1% de *accuracy* e F1 macro de 0,45, acertando bem os positivos e falhando quase todos os ambíguos.
+
+Os resultados completos estão em `results/summary.csv` e na pasta `figures/`; o relatório está em `report/`.
 
 ## Estrutura do projeto
 
@@ -42,14 +48,17 @@ Na validação, o *chain-of-thought* obteve a melhor *accuracy* nos três modelo
 ├── .streamlit/config.toml      # tema da aplicação
 ├── app.py                      # aplicação (Streamlit)
 ├── requirements.txt            # bibliotecas necessárias
-├── data/                       # dados do GoEmotions e amostras (validação e teste)
+├── data/
+│   ├── goemotions/             # GoEmotions (treino, validação e teste)
+│   ├── samples/                # amostras avaliadas (validação, teste e YouTube)
+│   └── youtube/                # comentários do YouTube anotados à mão (Excel)
 ├── figures/                    # gráficos, matrizes de confusão e imagens da aplicação
 ├── report/                     # relatório (PDF)
 ├── results/                    # respostas de cada LLM (CSV)
 │   ├── llama/                  # validation/ e test/
-│   ├── mistral/
+│   ├── mistral/                # validation/, test/ e youtube/
 │   ├── gemma/
-│   └── summary.csv             # tabela-resumo de todas as experiências
+│   └── summary.csv             # tabela-resumo das experiências no GoEmotions
 ├── results_baseline/           # respostas do Naive Bayes
 └── src/
     ├── load_dataset.py         # 1. descarrega o GoEmotions
@@ -60,10 +69,13 @@ Na validação, o *chain-of-thought* obteve a melhor *accuracy* nos três modelo
     │   ├── evaluation.py       #    código comum (classificar, guardar, mostrar resultados)
     │   ├── llama.py
     │   ├── mistral.py
-    │   └── gemma.py
+    │   ├── gemma.py
+    │   └── youtube_eval.py     #    avaliação nos comentários do YouTube
     ├── baseline.py             # 5. modelo de referência (Naive Bayes)
     ├── compare_results.py      # 6. tabelas e figuras
-    ├── youtube/youtube_api.py  # recolha de comentários do YouTube (aplicação)
+    ├── youtube/
+    │   ├── youtube_api.py      # recolha de comentários do YouTube
+    │   └── collect_sample.py   # amostra do YouTube para anotar à mão
     └── topics/topics.py        # agrupamento por temas (aplicação)
 ```
 
@@ -105,20 +117,27 @@ python src/make_sample.py
 python src/llm_scripts/llama.py          # 4 prompts na validação
 python src/llm_scripts/mistral.py
 python src/llm_scripts/gemma.py
-python src/llm_scripts/llama.py test     # melhor prompt no teste
+python src/llm_scripts/llama.py test     # melhor prompt no teste (uma única vez)
 python src/llm_scripts/mistral.py test
 python src/llm_scripts/gemma.py test
 python src/baseline.py
 python src/compare_results.py
 ```
 
-Os resultados de cada modelo ficam em `results/<modelo>/validation/` e `results/<modelo>/test/`.
+**Avaliação no YouTube:**
+```bash
+python src/youtube/collect_sample.py     # cria data/youtube/youtube_sample.xlsx (coluna "label" vazia)
+# anotar à mão a coluna "label": positive, negative, ambiguous, neutral (ou mixed)
+python src/llm_scripts/youtube_eval.py   # classifica com o Mistral e mostra os resultados
+```
+
+Os resultados de cada modelo ficam em `results/<modelo>/validation/`, `results/<modelo>/test/` e, no caso do Mistral, `results/mistral/youtube/`.
 
 ## Dados
 
 [GoEmotions](https://github.com/google-research/google-research/tree/master/goemotions) (Demszky et al., 2020): cerca de 58 mil comentários do Reddit anotados com 27 emoções + neutral. As emoções foram agrupadas em quatro sentimentos com o mapeamento oficial dos autores. Os comentários com emoções de sentimentos diferentes ("mistos") foram excluídos da avaliação.
 
-A aplicação deveria recolher comentários do Reddit, mas a criação de novas aplicações na API do Reddit exige aprovação manual, pelo que se utilizou a API do YouTube.
+A aplicação deveria recolher comentários do Reddit, mas a criação de novas aplicações na API do Reddit exige aprovação manual, pelo que se utilizou a API do YouTube. Para medir o desempenho nesta plataforma, 140 comentários de três vídeos em inglês foram anotados à mão, sem conhecer as respostas do modelo.
 
 ## Autora
 
