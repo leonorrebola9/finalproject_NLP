@@ -125,7 +125,7 @@ python src/compare_results.py
 
 **Avaliação no YouTube:**
 ```bash
-python src/youtube/collect_sample.py     # cria data/youtube/youtube_sample.xlsx (coluna "label" vazia)
+python src/youtube/collect_sample.py     # cria data/youtube/youtube_sample.csv (coluna "label" vazia)
 # anotar à mão a coluna "label": positive, negative, ambiguous, neutral (ou mixed)
 python src/llm_scripts/youtube_eval.py   # classifica com o Mistral e mostra os resultados
 ```
