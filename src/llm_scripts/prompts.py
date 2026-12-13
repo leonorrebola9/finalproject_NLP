@@ -1,7 +1,7 @@
 '''
 prompts.py
 
-Prompts (version 2), shared by every model, so all of them use exactly the same text.
+Prompts shared by every model, so all of them use exactly the same text.
 
 Changes from version 1 (after the error analysis showed that neutral comments
 were almost always misclassified, mostly as negative):
