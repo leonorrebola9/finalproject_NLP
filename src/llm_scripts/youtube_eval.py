@@ -2,7 +2,7 @@
 youtube_eval.py
 
 Evaluates Mistral 7B (chain-of-thought, the prompt used in the app) on the YouTube
-comments annotated by hand in data/youtube/youtube_sample.xlsx.
+comments annotated by hand in data/youtube/youtube_sample.csv.
 
 1. Reads the annotated comments and keeps only the four sentiments
    (empty labels and "mixed" comments are left out).
@@ -27,7 +27,7 @@ TRANSLATE = {"positivo": "positive", "negativo": "negative", "ambiguo": "ambiguo
              "ambíguo": "ambiguous", "neutro": "neutral", "misto": "mixed"}
 
 # 1) Annotated comments
-df = pd.read_excel(os.path.join(DATA_DIR, "youtube", "youtube_sample.xlsx"))
+df = pd.read_csv(os.path.join(DATA_DIR, "youtube", "youtube_sample.csv"))
 df["sentiment"] = df["label"].fillna("").astype(str).str.strip().str.lower().replace(TRANSLATE)
 
 print(f"Annotated comments: {(df['sentiment'] != '').sum()} of {len(df)}")
