@@ -56,7 +56,7 @@ def run(model, folder, strategy, sample):
     Runs one prompt (strategy) with one model on one sample ("validation" or "test").
     Saves the answers to results/<folder>/<sample>/<strategy>.csv
     """
-    df = pd.read_csv(os.path.join(DATA_DIR, f"sample_{sample}.csv"))
+    df = pd.read_csv(os.path.join(DATA_DIR, "samples", f"sample_{sample}.csv"))
     title = f"Model: {model} | Prompt: {strategy} | Sample: {sample.upper()}"
     print(f"\n===== {title} =====\n")
 

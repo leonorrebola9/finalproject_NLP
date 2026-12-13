@@ -6,8 +6,8 @@ the model works on YouTube (the platform used by the app).
 
 1. Gets the most relevant comments of a few English videos of different topics.
 2. Removes repeated and very long comments (to keep the annotation quick).
-3. Shuffles them (fixed seed) and saves data/youtube_sample.csv with an EMPTY
-   "label" column, to be filled in by hand. The model's answers are NOT shown,
+3. Shuffles them (fixed seed) and saves data/youtube/youtube_sample.xlsx with an
+   EMPTY "label" column, to be filled in by hand. The model's answers are NOT shown,
    so the annotation is not influenced by them.
 
 Labels to write in the "label" column (same definitions as in the report):
@@ -22,7 +22,7 @@ import pandas as pd
 from youtube_api import get_video_id, get_comments
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUTPUT = os.path.join(ROOT, "data", "youtube_sample.csv")
+OUTPUT = os.path.join(ROOT, "data", "youtube", "youtube_sample.xlsx")
 
 # English videos of different topics (change the links if you want)
 VIDEOS = {
@@ -49,6 +49,7 @@ df = df.sample(frac=1, random_state=42).reset_index(drop=True)  # shuffle, so th
 df.insert(0, "id", range(1, len(df) + 1))
 df["label"] = ""  # to be filled in by hand
 
-df.to_csv(OUTPUT, index=False)
-print(f"\nSaved {len(df)} comments to data/youtube_sample.csv")
+os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
+df.to_excel(OUTPUT, index=False)
+print(f"\nSaved {len(df)} comments to data/youtube/youtube_sample.xlsx")
 print("Fill in the 'label' column with: positive, negative, ambiguous, neutral (or mixed).")

@@ -15,7 +15,7 @@ import os
 
 # Project root = one level above src/
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-DATA_DIR = os.path.join(ROOT, "data")
+DATA_DIR = os.path.join(ROOT, "data", "goemotions")
 FIGURES_DIR = os.path.join(ROOT, "figures")
 
 df = pd.read_csv(os.path.join(DATA_DIR, "go_emotions_train.csv"))

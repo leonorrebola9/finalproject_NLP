@@ -38,7 +38,7 @@ def to_sentiment(emotions):
 
 
 def make_sample(split, n_per_sentiment):
-    df = pd.read_csv(os.path.join(DATA_DIR, f"go_emotions_{split}.csv"))
+    df = pd.read_csv(os.path.join(DATA_DIR, "goemotions", f"go_emotions_{split}.csv"))
     df["sentiment"] = df["emotions"].apply(to_sentiment)
 
     print(f"\n{split}: sentiment of each comment")
@@ -50,7 +50,7 @@ def make_sample(split, n_per_sentiment):
                 .sample(n=n_per_sentiment, random_state=42)  # same seed = same sample every time
                 .sample(frac=1, random_state=42))            # shuffle the rows
 
-    path = os.path.join(DATA_DIR, f"sample_{split}.csv")
+    path = os.path.join(DATA_DIR, "samples", f"sample_{split}.csv")
     sample.to_csv(path, index=False)
     print(f"Saved {len(sample)} comments ({n_per_sentiment} per sentiment) to data/sample_{split}.csv")
 

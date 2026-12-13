@@ -20,7 +20,7 @@ print(dataset)
 EMOTIONS = dataset["train"].features["labels"].feature.names
 
 # data/ folder at the project root (one level above src/)
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "goemotions")
 os.makedirs(DATA_DIR, exist_ok=True)
 
 for split in ["train", "validation", "test"]:

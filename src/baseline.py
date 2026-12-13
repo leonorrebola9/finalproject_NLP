@@ -1,20 +1,20 @@
 '''
 baseline.py
 
-Simple baseline TRAINED on GoEmotions, to compare with the LLMs (which are not trained):
-word counts + Naive Bayes (scikit-learn).
+Classic baseline TRAINED on GoEmotions, to compare with the LLMs (which are not trained):
+Naive Bayes with word counts (scikit-learn).
 
-How it works:
-- during training, it counts how often each word appears in the comments of each sentiment;
-- for a new comment, it chooses the sentiment whose words are most typical of that comment.
+Naive Bayes counts how often each word appears in the comments of each sentiment
+(training set). For a new comment, it chooses the sentiment in which its words are
+most frequent.
 
 1. Trains on the GoEmotions TRAINING set (~40k comments), with the same
    emotion -> sentiment mapping as the samples (mixed comments are removed).
-2. Evaluates on the VALIDATION sample (200) and, once, on the TEST sample (600),
-   the same comments as the LLMs.
+2. Evaluates on the validation sample and once on the TEST sample
+   (600 comments), the same comments as the LLMs.
 
-The four sentiments are treated as equally likely (fit_prior=False), as in the samples,
-which have the same number of comments per sentiment. No parameter is tuned.
+No parameter is tuned. The only option: fit_prior=False, so that no sentiment is
+favored from the start (the samples have the same number of comments per sentiment).
 
 Runs on the CPU in a few seconds. Saves the predictions to results_baseline/.
 
@@ -25,8 +25,8 @@ import os
 
 import pandas as pd
 from sklearn.feature_extraction.text import CountVectorizer
-from sklearn.metrics import f1_score
 from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import f1_score
 
 # Project root = one level above src/
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -73,25 +73,22 @@ def show_results(df, title):
 
 
 # 1) Training data: the whole GoEmotions training set, without mixed comments
-train = pd.read_csv(os.path.join(DATA_DIR, "go_emotions_train.csv"))
+train = pd.read_csv(os.path.join(DATA_DIR, "goemotions", "go_emotions_train.csv"))
 train["sentiment"] = train["emotions"].apply(to_sentiment)
 train = train[train["sentiment"] != "mixed"]
 print(f"Training comments: {len(train)}")
 
-# Each comment becomes a list with how many times each word appears
-counter = CountVectorizer()
-X_train = counter.fit_transform(train["text"])
+# Each comment becomes the count of each word; Naive Bayes learns which words go with each sentiment
+vectorizer = CountVectorizer()
+model = MultinomialNB(fit_prior=False)  # no sentiment is favored from the start
+model.fit(vectorizer.fit_transform(train["text"]), train["sentiment"])
 
-# Naive Bayes: learns how frequent each word is in each sentiment
-model = MultinomialNB(fit_prior=False)  # the 4 sentiments are equally likely, as in the samples
-model.fit(X_train, train["sentiment"])
-
-# 2) Evaluation on the same samples as the LLMs
+# 2) Evaluation on the validation and test samples (the same comments as the LLMs)
 os.makedirs(RESULTS_DIR, exist_ok=True)
-for name in ["validation", "test"]:
-    df = pd.read_csv(os.path.join(DATA_DIR, f"sample_{name}.csv"))
-    df["prediction"] = model.predict(counter.transform(df["text"]))
-    df.to_csv(os.path.join(RESULTS_DIR, f"naive_bayes_{name}.csv"), index=False)
-    show_results(df, f"===== Naive Bayes | Sample: {name.upper()} =====")
+for sample in ["validation", "test"]:
+    df = pd.read_csv(os.path.join(DATA_DIR, "samples", f"sample_{sample}.csv"))
+    df["prediction"] = model.predict(vectorizer.transform(df["text"]))
+    df.to_csv(os.path.join(RESULTS_DIR, f"naive_bayes_{sample}.csv"), index=False)
+    show_results(df, f"===== Naive Bayes | Sample: {sample.upper()} =====")
 
 print("\nSaved results_baseline/naive_bayes_validation.csv and naive_bayes_test.csv")
