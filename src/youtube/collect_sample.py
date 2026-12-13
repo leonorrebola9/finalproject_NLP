@@ -27,8 +27,8 @@ OUTPUT = os.path.join(ROOT, "data", "youtube", "youtube_sample.csv")
 # English videos of different topics (change the links if you want)
 VIDEOS = {
     "f1": "https://www.youtube.com/watch?v=wE0eOWTJi3E",
-    "video_2": "COLA_AQUI_O_LINK",
-    "video_3": "COLA_AQUI_O_LINK",
+    "video_2": "https://www.youtube.com/watch?v=iRYZjOuUnlU",
+    "video_3": "https://www.youtube.com/watch?v=l-l9PH1KHfk&t=1s",
 }
 PER_VIDEO = 50     # comments collected per video (some will be removed or left out as mixed)
 MAX_LENGTH = 300   # longer comments are removed, to keep the annotation quick
