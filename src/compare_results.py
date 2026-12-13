@@ -110,7 +110,6 @@ if not validation.empty:
     for container, model in zip(ax.containers, table.columns):
         labels = [f"{v:.0f}%" if pd.notna(v) else "" for v in table[model]]  # no label if missing
         ax.bar_label(container, labels=labels, padding=2)
-    ax.axhline(25, color="gray", linestyle="--", linewidth=1, label="Random (25%)")
     ax.set_ylim(0, 100)
     ax.set_xlabel("Prompt")
     ax.set_ylabel("Accuracy (%)")
